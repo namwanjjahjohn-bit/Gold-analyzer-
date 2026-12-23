@@ -343,4 +343,15 @@ document.getElementById('chkRes').innerText='🟢 READY: 5/5 complete. You can l
 document.getElementById('chkRes').innerText='🔴 WAIT: '+done+'/5 complete. Do not trade yet.';
 }
 };
+</script><script>
+setInterval(function(){
+let trades=JSON.parse(localStorage.getItem('goldnexJournal')||'[]');
+let el=document.getElementById('jTotal');
+if(!el||trades.length==0)return;
+let wins=trades.filter(function(t){return t.result=='WIN';}).length;
+let losses=trades.length-wins;
+let rate=(wins/trades.length*100).toFixed(0);
+let total=trades.reduce(function(s,t){return s+parseFloat(t.profit);},0);
+el.innerText='Total trades: '+trades.length+' | Wins: '+wins+' Losses: '+losses+' | Win Rate: '+rate+'% | Total P/L: $'+total.toFixed(2);
+},1000);
 </script></body></html>
