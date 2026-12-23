@@ -132,4 +132,17 @@ k.innerHTML=`<h2>Lot Size Calculator</h2>
 <button onclick="let r=bal.value*risk.value/100;res.innerText='Risk $'+r.toFixed(2)+' | Lot: '+(r/(sl.value*10)).toFixed(2)+' | TP: '+(sl.value*2)+' pips'" style="width:100%;padding:12px;background:gold;border:0;border-radius:8px;font-weight:bold">Calculate</button>
 <p id="res"></p>`;
 document.querySelector('main').appendChild(k);
+</script><script>
+document.querySelectorAll('button').forEach(b=>{
+if(b.innerText=='Calculate'){
+b.onclick=()=>{
+let bal=document.getElementById('bal').value;
+let inputs=b.parentElement.querySelectorAll('input');
+let risk=inputs[1].value;
+let sl=inputs[2].value;
+let r=bal*risk/100;
+let lot=r/(sl*10);
+b.nextElementSibling.innerText='Risk $'+r.toFixed(2)+' | Lot: '+lot.toFixed(2)+' | TP: '+(sl*2)+' pips';
+}}}
+});
 </script></body></html>
