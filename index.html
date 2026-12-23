@@ -354,4 +354,22 @@ let rate=(wins/trades.length*100).toFixed(0);
 let total=trades.reduce(function(s,t){return s+parseFloat(t.profit);},0);
 el.innerText='Total trades: '+trades.length+' | Wins: '+wins+' Losses: '+losses+' | Win Rate: '+rate+'% | Total P/L: $'+total.toFixed(2);
 },1000);
+</script><script>
+document.querySelectorAll('.card').forEach(function(c){
+if(c.innerText.includes('Daily Checklist')){
+c.style.textAlign='left';
+c.querySelectorAll('label').forEach(function(l){
+l.style.display='flex';
+l.style.alignItems='center';
+l.style.gap='10px';
+l.style.textAlign='left';
+l.style.padding='10px 5px';
+});
+c.querySelectorAll('input[type=checkbox]').forEach(function(b){
+b.style.width='22px';
+b.style.height='22px';
+b.style.flexShrink='0';
+});
+}
+});
 </script></body></html>
