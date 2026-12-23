@@ -145,4 +145,26 @@ let lot=r/(sl*10);
 b.nextElementSibling.innerText='Risk $'+r.toFixed(2)+' | Lot: '+lot.toFixed(2)+' | TP: '+(sl*2)+' pips';
 }}}
 });
+</script><script>
+// hide old broken calculator
+document.querySelectorAll('.card').forEach(c=>{
+if(c.innerText.includes('Lot Size Calculator'))c.style.display='none';
+});
+let k2=document.createElement('div');
+k2.className='card';
+k2.innerHTML=`<h2>Lot Size Calculator</h2>
+<label>Balance $</label><input id="bal2" type="number" value="10" style="width:100%;padding:10px;margin:5px 0">
+<label>Risk %</label><input id="risk2" type="number" value="1" style="width:100%;padding:10px;margin:5px 0">
+<label>Stop Loss pips</label><input id="sl2" type="number" value="50" style="width:100%;padding:10px;margin:5px 0">
+<button id="calc2" style="width:100%;padding:12px;background:gold;border:0;border-radius:8px;font-weight:bold">Calculate</button>
+<p id="res2" style="font-size:18px"></p>`;
+document.querySelector('main').appendChild(k2);
+document.getElementById('calc2').onclick=function(){
+let bal=parseFloat(document.getElementById('bal2').value);
+let risk=parseFloat(document.getElementById('risk2').value);
+let sl=parseFloat(document.getElementById('sl2').value);
+let r=bal*risk/100;
+let lot=r/(sl*10);
+document.getElementById('res2').innerText='Risk $'+r.toFixed(2)+' | Lot: '+lot.toFixed(3)+' | TP: '+(sl*2)+' pips';
+};
 </script></body></html>
