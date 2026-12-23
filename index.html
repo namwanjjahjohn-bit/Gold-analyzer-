@@ -167,4 +167,16 @@ let r=bal*risk/100;
 let lot=r/(sl*10);
 document.getElementById('res2').innerText='Risk $'+r.toFixed(2)+' | Lot: '+lot.toFixed(3)+' | TP: '+(sl*2)+' pips';
 };
+</script><script>
+document.title='GOLDNEX AI - XAUUSD Analyzer';
+let walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+let node;
+while(node=walker.nextNode()){
+if(node.nodeValue.includes('GOLD ANALYZER')){
+node.nodeValue=node.nodeValue.replace('GOLD ANALYZER','GOLDNEX AI');
+}
+if(node.nodeValue.includes('Gold Analyzer')){
+node.nodeValue=node.nodeValue.replace('Gold Analyzer','GOLDNEX AI');
+}
+}
 </script></body></html>
