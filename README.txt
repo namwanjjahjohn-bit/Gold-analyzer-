@@ -24,7 +24,7 @@ PUBLISH FROM AN ANDROID PHONE (GITHUB PAGES)
 9. In Chrome, open the published URL, tap the three-dot menu, and choose Install app or Add to Home screen.
 
 USING ON WINDOWS LATER
-Open the same published GitHub Pages URL in Edge or Chrome on Windows. Choose Install this site as an app (wording varies by browser).
+Open the same published GitHub Pages URL in Edge or Chrome on Windows. Choose Install this  site as an app (wording varies by browser).
 
 UPDATES
 When a new version is ready, upload the updated files to the same repository and commit. Refresh the app while online to receive the update.
