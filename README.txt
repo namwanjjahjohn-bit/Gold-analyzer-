@@ -3,7 +3,7 @@ GOLD ANALYZER — PHONE-FIRST STARTER
 WHAT THIS BUILD DOES
 - Runs as a mobile-friendly web app.
 - Includes the existing beginner XAU/USD analysis, checklist, screenshot prompt and guide.
-- Can be installed to the Android home screen after it is published over HTTPS.
+- Can be  installed to the Android home screen after it is published over HTTPS.
 - Includes a basic offline cache for the app shell after the first successful online visit.
 
 IMPORTANT CURRENT LIMITATIONS
