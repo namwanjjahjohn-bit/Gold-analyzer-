@@ -321,4 +321,26 @@ document.getElementById('jClear').onclick=function(){
 localStorage.removeItem('goldnexJournal');
 showJournal();
 };
+</script><script>
+let k8=document.createElement('div');
+k8.className='card';
+k8.innerHTML=`<h2>Daily Checklist</h2>
+<label style="display:block;padding:8px"><input type="checkbox" class="chk2"> Trend is clear (up or down)</label>
+<label style="display:block;padding:8px"><input type="checkbox" class="chk2"> Price at Support / Resistance</label>
+<label style="display:block;padding:8px"><input type="checkbox" class="chk2"> No big news in next 30 minutes</label>
+<label style="display:block;padding:8px"><input type="checkbox" class="chk2"> London or New York session open</label>
+<label style="display:block;padding:8px"><input type="checkbox" class="chk2"> Risk checked (lot size safe)</label>
+<button id="chkBtn" style="width:100%;padding:12px;background:gold;border:0;border-radius:8px;font-weight:bold">Check If Ready</button>
+<p id="chkRes" style="font-size:20px"></p>`;
+document.querySelector('main').appendChild(k8);
+document.getElementById('chkBtn').onclick=function(){
+let boxes=document.querySelectorAll('.chk2');
+let done=0;
+boxes.forEach(function(b){if(b.checked)done++;});
+if(done==5){
+document.getElementById('chkRes').innerText='🟢 READY: 5/5 complete. You can look for a trade.';
+}else{
+document.getElementById('chkRes').innerText='🔴 WAIT: '+done+'/5 complete. Do not trade yet.';
+}
+};
 </script></body></html>
