@@ -431,5 +431,22 @@ if(e.children.length==0 && e.innerText.includes('does not receive live prices'))
 e.innerText='Live Gold price auto-fills. Check the chart trend, then tap Analyze.';
 }
 });
+</script><script>
+let inp=document.querySelector('input[placeholder*="3581"]');
+let btn=document.createElement('button');
+btn.innerText='🔄 Refresh Live Price';
+btn.style.cssText='width:100%;padding:12px;margin:8px 0;background:gold;border:0;border-radius:8px;font-weight:bold';
+inp.parentNode.insertBefore(btn,inp.nextSibling);
+btn.onclick=async function(){
+btn.innerText='Updating...';
+let r=await fetch('https://api.gold-api.com/price/XAU');
+let j=await r.json();
+inp.value=j.price.toFixed(2);
+let s=document.querySelector('input[placeholder*="3576"]');
+let re=document.querySelector('input[placeholder*="3583"]');
+if(s)s.value=(j.price-10).toFixed(2);
+if(re)re.value=(j.price+10).toFixed(2);
+btn.innerText='🔄 Refresh Live Price';
+};
 </script></body>
 </html>
