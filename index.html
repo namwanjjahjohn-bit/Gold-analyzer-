@@ -425,5 +425,11 @@ if(re && !re.value){re.value=(j.price+10).toFixed(2);}
 }catch(e){}
 }
 fillSR2();
+</script><script>
+document.querySelectorAll('p,div,span').forEach(function(e){
+if(e.children.length==0 && e.innerText.includes('does not receive live prices')){
+e.innerText='Live Gold price auto-fills. Check the chart trend, then tap Analyze.';
+}
+});
 </script></body>
 </html>
