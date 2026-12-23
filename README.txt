@@ -7,7 +7,7 @@ WHAT THIS BUILD DOES
 - Includes a basic offline cache for the app shell after the first successful online visit.
 
 IMPORTANT CURRENT LIMITATIONS
-- No live MT5 connection or independent live price feed is connected yet.
+- No live  MT5 connection or independent live price feed is connected yet.
 - No automatic order placement is enabled.
 - BUY/SELL/WAIT is a simple educational rule-based checklist, not a predictive signal.
 - Do not enter broker passwords or API keys into this app.
