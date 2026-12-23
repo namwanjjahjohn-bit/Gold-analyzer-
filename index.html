@@ -234,4 +234,28 @@ document.getElementById('sess2').innerHTML=
 }
 updateSess();
 setInterval(updateSess,1000);
+</script><script>
+let k5=document.createElement('div');
+k5.className='card';
+k5.innerHTML=`<h2>Copy Trade Plan</h2>
+<p>Copies your Entry, SL, TP and Lot so you can paste in WhatsApp or MT5 notes.</p>
+<button id="copy2" style="width:100%;padding:12px;background:gold;border:0;border-radius:8px;font-weight:bold">Copy Trade Plan</button>
+<p id="copyRes" style="font-size:17px"></p>`;
+document.querySelector('main').appendChild(k5);
+document.getElementById('copy2').onclick=function(){
+let dir=document.getElementById('dir2').value.toUpperCase();
+let entry=parseFloat(document.getElementById('entry2').value);
+let slp=parseFloat(document.getElementById('slp2').value);
+let tpp=parseFloat(document.getElementById('tpp2').value);
+let bal=parseFloat(document.getElementById('bal2').value);
+let risk=parseFloat(document.getElementById('risk2').value);
+let sl,tp;
+if(dir=='BUY'){sl=entry-(slp*0.1);tp=entry+(tpp*0.1);}
+else{sl=entry+(slp*0.1);tp=entry-(tpp*0.1);}
+let lot=(bal*risk/100)/(slp*10);
+let text='GOLDNEX AI - XAUUSD '+dir+'\nEntry: '+entry.toFixed(2)+'\nStop Loss: '+sl.toFixed(2)+'\nTake Profit: '+tp.toFixed(2)+'\nLot: '+lot.toFixed(3)+'\nBalance: $'+bal+' Risk: '+risk+'%';
+navigator.clipboard.writeText(text).then(function(){
+document.getElementById('copyRes').innerText='✅ Copied! Now paste it in WhatsApp to test.';
+});
+};
 </script></body></html>
