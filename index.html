@@ -207,4 +207,31 @@ document.getElementById('res3').innerHTML=
 'Stop Loss: <b>'+sl.toFixed(2)+'</b><br>'+
 'Take Profit: <b>'+tp.toFixed(2)+'</b>';
 };
+</script><script>
+let k4=document.createElement('div');
+k4.className='card';
+k4.innerHTML=`<h2>Trading Sessions (Uganda Time)</h2>
+<p id="clock2" style="font-size:20px"></p>
+<p id="sess2" style="font-size:17px;line-height:1.8"></p>
+<p>Best time for Gold: London + New York overlap, 3pm - 7pm Uganda time.</p>`;
+document.querySelector('main').appendChild(k4);
+function updateSess(){
+let now=new Date();
+let h=now.getHours();
+let time=now.toLocaleTimeString();
+function status(start,end){
+if(start<end)return h>=start&&h<end;
+return h>=start||h<end;
+}
+let asian=status(3,12);
+let london=status(10,19);
+let ny=status(15,0);
+document.getElementById('clock2').innerText='Your time: '+time;
+document.getElementById('sess2').innerHTML=
+'Asian (3am-12pm): <b>'+(asian?'🟢 OPEN':'🔴 Closed')+'</b><br>'+
+'London (10am-7pm): <b>'+(london?'🟢 OPEN':'🔴 Closed')+'</b><br>'+
+'New York (3pm-12am): <b>'+(ny?'🟢 OPEN':'🔴 Closed')+'</b>';
+}
+updateSess();
+setInterval(updateSess,1000);
 </script></body></html>
