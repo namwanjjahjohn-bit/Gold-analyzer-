@@ -258,4 +258,27 @@ navigator.clipboard.writeText(text).then(function(){
 document.getElementById('copyRes').innerText='✅ Copied! Now paste it in WhatsApp to test.';
 });
 };
+</script><script>
+let k6=document.createElement('div');
+k6.className='card';
+k6.innerHTML=`<h2>Risk Warning</h2>
+<p>Checks if 0.01 lot is too dangerous for your balance.</p>
+<button id="riskBtn" style="width:100%;padding:12px;background:gold;border:0;border-radius:8px;font-weight:bold">Check My Risk</button>
+<p id="riskRes" style="font-size:18px;line-height:1.6"></p>`;
+document.querySelector('main').appendChild(k6);
+document.getElementById('riskBtn').onclick=function(){
+let bal=parseFloat(document.getElementById('bal2').value);
+let slp=parseFloat(document.getElementById('slp2').value);
+let minRisk=0.01*slp*10;
+let percent=(minRisk/bal*100).toFixed(0);
+let msg='';
+if(percent>5){
+msg='🔴 DANGER: 0.01 lot risks $'+minRisk.toFixed(2)+' = '+percent+'% of your $'+bal+'. Too big. Use demo or cent account.';
+}else if(percent>2){
+msg='🟡 CAUTION: 0.01 lot risks $'+minRisk.toFixed(2)+' = '+percent+'% of your $'+bal+'.';
+}else{
+msg='🟢 OK: 0.01 lot risks $'+minRisk.toFixed(2)+' = '+percent+'% of your $'+bal+'.';
+}
+document.getElementById('riskRes').innerText=msg;
+};
 </script></body></html>
