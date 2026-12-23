@@ -448,5 +448,16 @@ if(s)s.value=(j.price-10).toFixed(2);
 if(re)re.value=(j.price+10).toFixed(2);
 btn.innerText='🔄 Refresh Live Price';
 };
+</script><script>
+let els=document.querySelectorAll('select,input');
+els.forEach(function(e,i){
+let ph=e.placeholder||'';
+if(ph.includes('3581')||ph.includes('3576')||ph.includes('3583')||e.id=='ai')return;
+let saved=localStorage.getItem('goldSet'+i);
+if(saved!==null){if(e.type=='checkbox'){e.checked=saved=='true';}else{e.value=saved;}}
+e.addEventListener('change',function(){
+localStorage.setItem('goldSet'+i,e.type=='checkbox'?e.checked:e.value);
+});
+});
 </script></body>
 </html>
