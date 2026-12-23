@@ -401,5 +401,17 @@ if(inp && !inp.value){inp.value=j.price.toFixed(2);}
 }catch(e){}
 }
 fillPrice();
+</script><script>
+async function fillSR(){
+try{
+let r=await fetch('https://api.gold-api.com/price/XAU');
+let j=await r.json();
+let s=document.querySelector('input[placeholder*="3560"]');
+let re=document.querySelector('input[placeholder*="3605"]');
+if(s && !s.value){s.value=(j.price-10).toFixed(2);}
+if(re && !re.value){re.value=(j.price+10).toFixed(2);}
+}catch(e){}
+}
+fillSR();
 </script></body>
 </html>
