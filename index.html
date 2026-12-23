@@ -114,4 +114,12 @@ document.getElementById('imageFile').addEventListener('change',e=>{const f=e.tar
 document.getElementById('sharePrompt').addEventListener('click',async()=>{const txt='Please analyse my attached XAU/USD MetaTrader 5 screenshot for: '+document.getElementById('reviewType').value+'. Explain trend, structure, support/resistance and possible BUY, SELL or WAIT scenarios. Do not guarantee a prediction.';try{await navigator.clipboard.writeText(txt);document.getElementById('copyStatus').textContent='Review request copied. Attach the screenshot in ChatGPT.';}catch(e){document.getElementById('copyStatus').textContent=txt;}});
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+let c=document.createElement('div');
+c.className='card';
+c.innerHTML='<h2>Live Chart - XAUUSD</h2><div id="tvchart"></div>';
+document.querySelector('main').prepend(c);
+new TradingView.widget({container_id:'tvchart',width:'100%',height:420,symbol:'OANDA:XAUUSD',interval:'15',theme:'dark',style:'1',locale:'en',allow_symbol_change:true});
+</script>
 </body></html>
