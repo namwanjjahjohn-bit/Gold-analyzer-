@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Beginner XAU/USD market analysis and trading checklist">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Gold Analyzer</title>
+<style>
+:root{--bg:#0b1220;--panel:#121e30;--panel2:#1a2940;--text:#edf3fb;--muted:#9aabc2;--green:#2dd477;--red:#ff6675;--amber:#ffc45c;--line:#293a53}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c30,#080e18 70%);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:22px 18px 14px;position:sticky;top:0;background:#0c1524ed;backdrop-filter:blur(12px);z-index:3;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:#183b32;color:var(--green);display:grid;place-items:center;font-size:23px}
+h1{font-size:21px;margin:0}header p{margin:3px 0 0;color:var(--muted);font-size:12px}
+nav{display:flex;gap:8px;margin-top:16px;overflow:auto}nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 13px;border-radius:20px}
+nav button.active{background:#204638;color:#b7f5d3;border-color:#28764e}
+main{max-width:760px;margin:auto;padding:16px 14px 42px}.card{background:linear-gradient(145deg,var(--panel),#101a2a);border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:0 8px 24px #0002}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px;color:#d8e4f4}.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin:11px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+input,select{width:100%;background:#0b1524;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);font-size:15px}
+button.primary{width:100%;border:0;border-radius:12px;background:var(--green);color:#062014;font-weight:800;padding:14px;font-size:15px;margin-top:8px}
+button.secondary{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 12px;border-radius:10px}
+.result{padding:16px;border-radius:14px;background:#0a1422;border:1px solid var(--line);margin-top:12px}
+.signal{font-size:25px;font-weight:850;letter-spacing:.4px}.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--amber)}
+.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#26364c;color:#c5d5e8;font-size:11px;margin:3px 4px 3px 0}
+.check{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.check:last-child{border:0}.check input{width:18px;height:18px;margin-top:2px;accent-color:var(--green)}
+.hidden{display:none!important}.notice{border-left:3px solid var(--amber);padding:10px 12px;background:#302719;border-radius:8px;color:#f5dcae;font-size:12px;line-height:1.5}
+img.preview{max-width:100%;border-radius:12px;margin-top:10px;display:block}.bar{height:7px;background:#25364d;border-radius:9px;overflow:hidden}.bar span{display:block;height:100%;background:var(--green);width:0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">₿</div><div><h1>GOLD ANALYZER</h1><p>XAU/USD · Beginner trading companion</p></div></div>
+ <nav>
+  <button class="active" data-tab="analyze">Analysis</button>
+  <button data-tab="checklist">Checklist</button>
+  <button data-tab="screenshot">Screenshot</button>
+  <button data-tab="guide">Guide</button>
+ </nav>
+</header>
+<main>
+<section id="analyze">
+ <div class="card">
+  <h2>Market inputs</h2>
+  <p class="muted">Enter what you observe in MT5. This version does not receive live prices automatically.</p>
+  <div class="grid">
+   <div class="field"><label>Current XAU/USD price</label><input id="price" type="number" step="0.01" placeholder="e.g. 3581.00"></div>
+   <div class="field"><label>Chart timeframe</label><select id="tf"><option>M5</option><option>M15</option><option>M1</option></select></div>
+   <div class="field"><label>Support level</label><input id="support" type="number" step="0.01" placeholder="e.g. 3576.50"></div>
+   <div class="field"><label>Resistance level</label><input id="resistance" type="number" step="0.01" placeholder="e.g. 3583.00"></div>
+  </div>
+ </div>
+ <div class="card">
+  <h2>Trend & confirmation</h2>
+  <div class="field"><label>M15 main trend</label><select id="trend"><option value="down">Downtrend</option><option value="up">Uptrend</option><option value="sideways">Sideways / unclear</option></select></div>
+  <div class="field"><label>Market structure</label><select id="structure"><option value="lower">Lower highs and lower lows</option><option value="higher">Higher highs and higher lows</option><option value="mixed">Mixed / unclear</option></select></div>
+  <div class="field"><label>Momentum (e.g. RSI and candle strength)</label><select id="momentum"><option value="bearish">Bearish</option><option value="bullish">Bullish</option><option value="neutral">Neutral / unclear</option></select></div>
+  <div class="field"><label>Price location</label><select id="location"><option value="resistance">Near resistance</option><option value="support">Near support</option><option value="middle">Middle of range</option></select></div>
+  <div class="field"><label>Latest CLOSED M1 candle</label><select id="candle"><option value="bearish">Bearish close / rejection</option><option value="bullish">Bullish close / rejection</option><option value="unclear">No clear confirmation</option></select></div>
+  <div class="field"><label>Stop-loss and risk planned?</label><select id="risk"><option value="no">No</option><option value="yes">Yes</option></select></div>
+  <button class="primary" id="analyzeBtn">ANALYSE MARKET</button>
+  <div id="result" class="result hidden" aria-live="polite"></div>
+ </div>
+ <div class="notice">Educational decision aid only. A BUY/SELL label is not a trade instruction. Check spread, news, stop-loss, position size and reward-to-risk. Practise on demo first.</div>
+</section>
+
+<section id="checklist" class="hidden">
+ <div class="card"><h2>Pre-trade checklist</h2><p class="muted">Tick each item only after checking it on your MT5 chart.</p><div class="bar"><span id="progress"></span></div><p class="muted" id="progressText">0 of 8 completed</p><div id="checks"></div><button class="secondary" id="resetChecks">Reset checklist</button></div>
+ <div class="card"><h2>Risk reminder</h2><p>Choose your stop-loss before entry. Calculate lot size from the amount you are willing to risk and the stop distance. Never increase risk to recover a loss.</p><p class="muted">Many beginners practise with very small risk or a demo account. No risk percentage guarantees safety.</p></div>
+</section>
+
+<section id="screenshot" class="hidden">
+ <div class="card"><h2>MT5 screenshot review</h2><p class="muted">Choose a chart screenshot from your phone. This app can preview it, but it cannot independently run AI vision analysis offline. You can attach the image in ChatGPT for a visual review.</p>
+ <input id="imageFile" type="file" accept="image/*"><img id="imagePreview" class="preview hidden" alt="Selected chart screenshot">
+ <div class="field"><label>What would you like reviewed?</label><select id="reviewType"><option>Trend and market structure</option><option>Support and resistance</option><option>Possible BUY / SELL / WAIT setup</option><option>Explain the chart for a beginner</option></select></div>
+ <button class="primary" id="sharePrompt">COPY REVIEW REQUEST</button><p class="muted" id="copyStatus"></p></div>
+</section>
+
+<section id="guide" class="hidden">
+ <div class="card"><h2>How to analyse Gold</h2>
+ <h3>1 · M15 — Direction</h3><p>Higher highs and higher lows suggest an uptrend. Lower highs and lower lows suggest a downtrend. Mark nearby support and resistance zones.</p>
+ <h3>2 · M5 — Setup</h3><p>Look for a pullback toward a useful level and a candle close back in the trend direction. Avoid chasing a large candle.</p>
+ <h3>3 · M1 — Entry confirmation</h3><p>Wait for a completed candle and a clear trigger. M1 is noisy; do not use it alone to decide the trend.</p>
+ <h3>4 · WAIT is a valid decision</h3><p>If timeframes disagree, price is in the middle of a range, or risk cannot be defined, stay out.</p></div>
+ <div class="notice">No live market feed, broker connection, automatic order placement, guaranteed signals or financial advice is included in this build.</div>
+</section>
+<footer>Gold Analyzer · Version 1.0 · Educational use only</footer>
+</main>
+<script>
+const tabs=[...document.querySelectorAll('nav button')];
+tabs.forEach(b=>b.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===b));['analyze','checklist','screenshot','guide'].forEach(id=>document.getElementById(id).classList.toggle('hidden',id!==b.dataset.tab));}));
+document.getElementById('analyzeBtn').addEventListener('click',()=>{
+ const v=id=>document.getElementById(id).value;
+ const buy=v('trend')==='up'&&v('structure')==='higher'&&v('momentum')==='bullish'&&v('location')==='support'&&v('candle')==='bullish';
+ const sell=v('trend')==='down'&&v('structure')==='lower'&&v('momentum')==='bearish'&&v('location')==='resistance'&&v('candle')==='bearish';
+ const risk=v('risk')==='yes'; let sig='WAIT',cls='wait',why='Your observations do not agree. Wait for clearer confirmation; do not force a trade.';
+ if(!risk) why='Risk is not planned. Define a stop-loss and calculate position size before considering any trade.';
+ else if(buy){sig='POSSIBLE BUY SETUP';cls='buy';why='Your selected observations are aligned bullishly. Confirm the level, wait for a valid entry trigger and check the next resistance.';}
+ else if(sell){sig='POSSIBLE SELL SETUP';cls='sell';why='Your selected observations are aligned bearishly. Confirm the level, wait for a valid entry trigger and check the next support.';}
+ const p=Number(v('price')),s=Number(v('support')),r=Number(v('resistance'));
+ let proximity=''; if(Number.isFinite(p)&&Number.isFinite(s)&&Number.isFinite(r)&&s>0&&r>s){const nearS=Math.abs(p-s),nearR=Math.abs(r-p);proximity=nearS<nearR?'Entered price is closer to the support value.':'Entered price is closer to the resistance value.';}
+ const el=document.getElementById('result');el.classList.remove('hidden');el.innerHTML=`<div class="muted">RULE-BASED RESULT · ${v('tf')}</div><div class="signal ${cls}">${sig}</div><p>${why}</p><p class="muted">${proximity}</p><span class="pill">M15: ${v('trend')}</span><span class="pill">Structure: ${v('structure')}</span><span class="pill">Momentum: ${v('momentum')}</span><p class="muted">This result reflects only the values you entered. It is not a live signal or prediction.</p>`;
+});
+const checklist=['M15 trend identified','M5 structure agrees with the trend','Support and resistance marked','Price is not being chased after a large candle','M1 confirmation candle has CLOSED','Spread and upcoming news checked','Stop-loss level selected from chart structure','Position size and maximum loss checked'];
+const checks=document.getElementById('checks');
+checklist.forEach((t,i)=>{const row=document.createElement('label');row.className='check';row.innerHTML=`<input type="checkbox"><span>${t}</span>`;checks.appendChild(row);});
+function updateProgress(){const n=checks.querySelectorAll('input:checked').length;document.getElementById('progress').style.width=(n/checklist.length*100)+'%';document.getElementById('progressText').textContent=`${n} of ${checklist.length} completed`;}
+checks.addEventListener('change',updateProgress);
+document.getElementById('resetChecks').addEventListener('click',()=>{checks.querySelectorAll('input').forEach(x=>x.checked=false);updateProgress();});
+document.getElementById('imageFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=document.getElementById('imagePreview');img.src=URL.createObjectURL(f);img.classList.remove('hidden');});
+document.getElementById('sharePrompt').addEventListener('click',async()=>{const txt='Please analyse my attached XAU/USD MetaTrader 5 screenshot for: '+document.getElementById('reviewType').value+'. Explain trend, structure, support/resistance and possible BUY, SELL or WAIT scenarios. Do not guarantee a prediction.';try{await navigator.clipboard.writeText(txt);document.getElementById('copyStatus').textContent='Review request copied. Attach the screenshot in ChatGPT.';}catch(e){document.getElementById('copyStatus').textContent=txt;}});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
