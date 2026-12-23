@@ -281,4 +281,44 @@ msg='🟢 OK: 0.01 lot risks $'+minRisk.toFixed(2)+' = '+percent+'% of your $'+b
 }
 document.getElementById('riskRes').innerText=msg;
 };
+</script><script>
+let k7=document.createElement('div');
+k7.className='card';
+k7.innerHTML=`<h2>Trade Journal</h2>
+<label>Result</label>
+<select id="jResult" style="width:100%;padding:10px;margin:5px 0">
+<option value="WIN">WIN</option>
+<option value="LOSS">LOSS</option>
+</select>
+<label>Profit / Loss $</label><input id="jProfit" type="number" step="0.01" value="5" style="width:100%;padding:10px;margin:5px 0">
+<label>Note</label><input id="jNote" type="text" placeholder="e.g. London BUY" style="width:100%;padding:10px;margin:5px 0">
+<button id="jSave" style="width:100%;padding:12px;background:gold;border:0;border-radius:8px;font-weight:bold">Save Trade</button>
+<p id="jTotal" style="font-size:18px"></p>
+<div id="jList" style="line-height:1.8"></div>
+<button id="jClear" style="width:100%;padding:10px;margin-top:10px">Clear Journal</button>`;
+document.querySelector('main').appendChild(k7);
+function showJournal(){
+let trades=JSON.parse(localStorage.getItem('goldnexJournal')||'[]');
+let total=0;
+let html='';
+trades.forEach(function(t,i){
+total+=parseFloat(t.profit);
+html+=(i+1)+'. '+t.result+' $'+t.profit+' - '+t.note+'<br>';
+});
+document.getElementById('jList').innerHTML=html||'No trades saved yet.';
+document.getElementById('jTotal').innerText='Total trades: '+trades.length+' | Total P/L: $'+total.toFixed(2);
+}
+showJournal();
+document.getElementById('jSave').onclick=function(){
+let trades=JSON.parse(localStorage.getItem('goldnexJournal')||'[]');
+let profit=parseFloat(document.getElementById('jProfit').value);
+if(document.getElementById('jResult').value=='LOSS'&&profit>0)profit=-profit;
+trades.push({result:document.getElementById('jResult').value,profit:profit,note:document.getElementById('jNote').value});
+localStorage.setItem('goldnexJournal',JSON.stringify(trades));
+showJournal();
+};
+document.getElementById('jClear').onclick=function(){
+localStorage.removeItem('goldnexJournal');
+showJournal();
+};
 </script></body></html>
