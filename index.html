@@ -379,5 +379,17 @@ d.innerHTML='<h2>Gold Price Alert</h2><input id=ai type=number placeholder=4482 
 document.querySelector('main').appendChild(d);
 ab.onclick=function(){ap=parseFloat(ai.value);ar.innerText='Alert set $'+ap;};
 setInterval(async function(){if(!ap)return;let r=await fetch('https://api.gold-api.com/price/XAU');let j=await r.json();ar.innerText='Alert $'+ap+' Gold now $'+j.price.toFixed(2);if(Math.abs(j.price-ap)<1){alert('Gold reached '+j.price.toFixed(2));ap=0;}},10000);
+</script><script>
+async function fixPrice(){
+try{
+let r=await fetch('https://api.gold-api.com/price/XAU');
+let j=await r.json();
+let p='$'+j.price.toFixed(2);
+document.querySelectorAll('h1,h2,h3,p,div,span').forEach(function(e){
+if(e.children.length==0 && /^\$?[0-9,]+\.[0-9]{2}$/.test(e.innerText.trim())){e.innerText=p;}
+});
+}catch(e){}
+}
+fixPrice();setInterval(fixPrice,10000);
 </script></body>
 </html>
