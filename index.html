@@ -650,5 +650,15 @@ localStorage.setItem(id,el.value);
 });
 });
 },600);
+</script><script>
+setTimeout(function(){
+document.body.style.overflow='auto';
+document.body.style.height='auto';
+document.documentElement.style.overflow='auto';
+let btn=document.getElementById('saveJournal');
+if(btn){
+document.body.appendChild(btn.parentNode);
+}
+},900);
 </script></body>
 </html>
