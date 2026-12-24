@@ -753,5 +753,59 @@ let entry=parseFloat(m[1]),tp2=parseFloat(m[3]);
 let tp1=entry+(tp2-entry)/2;
 tp.innerText='🎯 TP1: '+tp1.toFixed(2)+'  |  🎯 TP2: '+tp2.toFixed(2);
 },500);
+</script><script>
+setInterval(function(){
+let n=document.getElementById('newsWarn');
+if(n){
+let m=n.innerText.match(/News in -([0-9]+) mins/);
+if(m)n.innerText='🟢 NEWS CLEAR: News passed '+m[1]+' mins ago.';
+}
+},500);
+
+setTimeout(function(){
+let btn=document.createElement('button');
+btn.innerText='⚡ AUTO-FILL LIVE GOLD PRICE';
+btn.style.cssText='width:100%;padding:14px;font-size:18px;font-weight:bold;margin:8px 0;';
+btn.onclick=async function(){
+btn.innerText='Loading live price...';
+try{
+let r=await fetch('https://api.gold-api.com/price/XAU');
+let d=await r.json();
+let inputs=document.querySelectorAll('input');
+for(let i of inputs){
+if((i.placeholder||'').toLowerCase().includes('price') || i.id.toLowerCase().includes('price')){
+i.value=Number(d.price).toFixed(2);
+i.dispatchEvent(new Event('input',{bubbles:true}));
+break;
+}
+}
+btn.innerText='✅ LIVE PRICE: '+Number(d.price).toFixed(2);
+}catch(e){btn.innerText='❌ Live price failed, type manually';}
+};
+let chart=document.querySelector('iframe');
+chart.parentNode.insertBefore(btn,chart.nextSibling);
+
+let hist=document.createElement('div');
+hist.id='historyBox';
+hist.style.cssText='background:#eee;padding:12px;border-radius:10px;font-weight:bold;white-space:pre-line;margin-top:10px;';
+hist.innerText='📜 SIGNAL HISTORY\n'+(localStorage.getItem('goldnexHistory')||'No signals saved yet');
+let card=document.getElementById('signalCard');
+card.parentNode.appendChild(hist);
+},1300);
+
+let lastSignal='';
+setInterval(function(){
+let card=document.getElementById('signalCard');
+let hist=document.getElementById('historyBox');
+if(!card||!hist||card.innerText.includes('Tap ANALYSE'))return;
+if(card.innerText!==lastSignal){
+lastSignal=card.innerText;
+let time=new Date().toLocaleTimeString();
+let old=localStorage.getItem('goldnexHistory')||'';
+let saved=time+'\n'+card.innerText+'\n---\n'+old;
+localStorage.setItem('goldnexHistory',saved);
+hist.innerText='📜 SIGNAL HISTORY\n'+saved;
+}
+},1000);
 </script></body>
 </html>
