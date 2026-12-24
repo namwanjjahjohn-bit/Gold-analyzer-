@@ -459,5 +459,20 @@ e.addEventListener('change',function(){
 localStorage.setItem('goldSet'+i,e.type=='checkbox'?e.checked:e.value);
 });
 });
+</script><script>
+setInterval(function(){
+let h=new Date().getHours();
+let open=(h>=11 && h<24);
+let res=null;
+document.querySelectorAll('div,p,h2,h3').forEach(function(e){
+if(e.children.length==0 && e.innerText.includes('POSSIBLE'))res=e;
+});
+if(!res)return;
+let w=document.getElementById('sessWarn');
+if(!w){w=document.createElement('p');w.id='sessWarn';res.parentNode.appendChild(w);}
+w.innerText=open?'✅ Session open: London / New York time.':'🔴 SESSION CLOSED: London / New York not open. Wait, do not trade this setup now.';
+w.style.color=open?'green':'red';
+w.style.fontWeight='bold';
+},1000);
 </script></body>
 </html>
