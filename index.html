@@ -626,5 +626,16 @@ let spread=document.getElementById('spreadInput').parentNode;
 header.parentNode.insertBefore(el,header.nextSibling);
 });
 },500);
+</script><script>
+setInterval(function(){
+let verdict=document.getElementById('finalVerdict');
+if(!verdict)return;
+let analysed=document.getElementById('sltp');
+if(!analysed){
+verdict.innerText='🟠 WAIT: Tap ANALYSE MARKET first';
+verdict.style.background='#fff3e0';
+verdict.style.color='orange';
+}
+},300);
 </script></body>
 </html>
