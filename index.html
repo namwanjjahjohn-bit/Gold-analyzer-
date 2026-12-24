@@ -701,5 +701,26 @@ if(chart){
 chart.src='https://www.tradingview.com/widgetembed/?symbol=OANDA%3AXAUUSD&interval=15&theme=dark&style=1&locale=en&studies=STD%3BEMA&studies=STD%3BRSI';
 }
 },1000);
+</script><script>
+setTimeout(function(){
+let box=document.createElement('div');
+box.innerHTML='<div id="signalCard" style="background:#111;color:white;padding:16px;border-radius:12px;font-weight:bold;white-space:pre-line;">Signal Card: Tap ANALYSE first</div><button id="copySignal" style="width:100%;padding:14px;margin-top:8px;font-size:18px;font-weight:bold;">📋 COPY SIGNAL</button>';
+let conf=document.getElementById('confBox');
+conf.parentNode.insertBefore(box,conf.nextSibling);
+document.getElementById('copySignal').onclick=function(){
+navigator.clipboard.writeText(document.getElementById('signalCard').innerText);
+alert('Signal copied');
+};
+},1100);
+
+setInterval(function(){
+let card=document.getElementById('signalCard');
+if(!card || !document.getElementById('sltp'))return;
+let res='';
+document.querySelectorAll('div,p,h2,h3').forEach(function(e){
+if(e.children.length==0 && e.innerText.includes('POSSIBLE'))res=e.innerText;
+});
+card.innerText='🏆 GOLDNEX AI SIGNAL\n'+res+'\n'+document.getElementById('sltp').innerText+'\n'+document.getElementById('confBox').innerText+'\n'+document.getElementById('finalVerdict').innerText;
+},500);
 </script></body>
 </html>
