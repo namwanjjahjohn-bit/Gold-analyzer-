@@ -915,5 +915,38 @@ s.dispatchEvent(new Event('change',{bubbles:true}));
 }
 });
 },1000);
+</script><script>
+setTimeout(function(){
+let box=document.createElement('div');
+box.id='aiBox';
+box.style.cssText='background:#000;color:#00ff88;padding:16px;border-radius:12px;font-weight:bold;white-space:pre-line;margin:10px 0;';
+box.innerText='🤖 GOLDNEX AI ANALYSIS\nCollecting live price data... wait 1 minute';
+let card=document.getElementById('signalCard');
+card.parentNode.insertBefore(box,card);
+},1700);
+
+let prices=JSON.parse(localStorage.getItem('goldPrices')||'[]');
+setInterval(async function(){
+try{
+let r=await fetch('https://api.gold-api.com/price/XAU');
+let d=await r.json();
+let p=Number(d.price);
+prices.push(p);
+if(prices.length>100)prices.shift();
+localStorage.setItem('goldPrices',JSON.stringify(prices));
+
+let box=document.getElementById('aiBox');
+if(!box||prices.length<6)return;
+let first=prices[0],last=prices[prices.length-1];
+let change=last-first;
+let support=Math.min(...prices),resistance=Math.max(...prices);
+let trend=change>1?'📉 BULLISH: price rising':change<-1?'📉 BEARISH: price falling':'➡️ RANGING: price sideways';
+let nearRes=Math.abs(last-resistance)<2;
+let nearSup=Math.abs(last-support)<2;
+let location=nearRes?'Near resistance, risky to BUY':nearSup?'Near support, risky to SELL':'Middle of range, WAIT for edge';
+let scenario=change<-1&&!nearSup?'SELL scenario only on pullback, invalid above resistance':change>1&&!nearRes?'BUY scenario only on pullback, invalid below support':'WAIT scenario: no clean edge yet';
+box.innerText='🤖 GOLDNEX AI ANALYSIS\nTrend: '+trend+' ('+change.toFixed(2)+' move)\nSupport: '+support.toFixed(2)+'\nResistance: '+resistance.toFixed(2)+'\nLocation: '+location+'\nScenario: '+scenario+'\nSamples collected: '+prices.length;
+}catch(e){}
+},10000);
 </script></body>
 </html>
