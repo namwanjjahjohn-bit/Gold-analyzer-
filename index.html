@@ -637,5 +637,18 @@ verdict.style.background='#fff3e0';
 verdict.style.color='orange';
 }
 },300);
+</script><script>
+setTimeout(function(){
+let ids=['balInput','riskInput','spreadInput','newsInput'];
+ids.forEach(function(id){
+let el=document.getElementById(id);
+if(!el)return;
+let saved=localStorage.getItem(id);
+if(saved)el.value=saved;
+el.addEventListener('input',function(){
+localStorage.setItem(id,el.value);
+});
+});
+},600);
 </script></body>
 </html>
