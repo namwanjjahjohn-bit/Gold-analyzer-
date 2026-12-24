@@ -871,5 +871,37 @@ alert('🟢 HIGH CONFIDENCE: '+score+'%');
 }
 if(score<70)beeped=false;
 },500);
+</script><script>
+async function autoFillAll(){
+let price=null;
+try{
+let r=await fetch('https://api.gold-api.com/price/XAU');
+let d=await r.json();
+price=Number(d.price);
+}catch(e){}
+
+document.querySelectorAll('input,select').forEach(function(i){
+let key=((i.placeholder||'')+' '+i.id+' '+(i.name||'')).toLowerCase();
+function set(v){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));}
+if(key.includes('price')&&price)set(price.toFixed(2));
+else if(key.includes('balance'))set(100);
+else if(key.includes('risk'))set(1);
+else if(key.includes('spread'))set(30);
+else if(key.includes('stop')||key.includes('sl'))set(10);
+else if(key.includes('take')||key.includes('tp'))set(20);
+else if(key.includes('lot'))set(0.01);
+else if(key.includes('leverage'))set(100);
+else if(i.type=='number'&&!i.value)set(1);
+});
+
+setTimeout(function(){
+document.querySelectorAll('button').forEach(function(b){
+if(b.innerText.trim()=='ANALYSE MARKET')b.click();
+});
+},800);
+}
+
+setTimeout(autoFillAll,1800);
+setInterval(autoFillAll,60000);
 </script></body>
 </html>
