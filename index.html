@@ -807,5 +807,21 @@ localStorage.setItem('goldnexHistory',saved);
 hist.innerText='📜 SIGNAL HISTORY\n'+saved;
 }
 },1000);
+</script><script>
+setTimeout(function(){
+let hist=document.getElementById('historyBox');
+if(hist){
+hist.style.background='#111';
+hist.style.color='white';
+let clear=document.createElement('button');
+clear.innerText='🗑 CLEAR HISTORY';
+clear.style.cssText='width:100%;padding:12px;font-weight:bold;margin-top:8px;';
+clear.onclick=function(){
+localStorage.removeItem('goldnexHistory');
+hist.innerText='📜 SIGNAL HISTORY\nNo signals saved yet';
+};
+hist.parentNode.appendChild(clear);
+}
+},1500);
 </script></body>
 </html>
