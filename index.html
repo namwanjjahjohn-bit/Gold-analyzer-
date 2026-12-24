@@ -585,5 +585,34 @@ w.style.color='green';
 }
 w.style.fontWeight='bold';
 },500);
+</script><script>
+let verdict=document.createElement('div');
+verdict.id='finalVerdict';
+verdict.style.cssText='padding:16px;margin:10px 0;font-size:20px;font-weight:bold;text-align:center;border-radius:10px;';
+document.body.prepend(verdict);
+
+setInterval(function(){
+let reasons=[];
+function check(id,text,label){
+let e=document.getElementById(id);
+if(e && e.innerText.includes(text))reasons.push(label);
+}
+check('sessWarn','CLOSED','Session closed');
+check('spreadWarn','TOO HIGH','Spread too high');
+check('newsWarn','DANGER','News danger');
+check('rrWarn','TOO LOW','RR too low');
+let lot=document.getElementById('lotResult');
+if(lot && lot.innerText.includes('TOO SMALL'))reasons.push('Lot too small');
+
+if(reasons.length>0){
+verdict.innerText='🔴 DO NOT TRADE: '+reasons.join(', ');
+verdict.style.background='#ffe5e5';
+verdict.style.color='red';
+}else{
+verdict.innerText='✅ OK TO CONSIDER: All checks passed. Still confirm on chart.';
+verdict.style.background='#e5ffe5';
+verdict.style.color='green';
+}
+},500);
 </script></body>
 </html>
