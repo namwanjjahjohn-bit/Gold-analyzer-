@@ -694,5 +694,12 @@ if(score<5)score=5;
 let label=score>=70?'🟢 HIGH':score>=45?'🟠 MEDIUM':'🔴 LOW';
 box.innerText='Confidence: '+score+'%  '+label;
 },500);
+</script><script>
+setTimeout(function(){
+let chart=document.querySelector('iframe');
+if(chart){
+chart.src='https://www.tradingview.com/widgetembed/?symbol=OANDA%3AXAUUSD&interval=15&theme=dark&style=1&locale=en&studies=STD%3BEMA&studies=STD%3BRSI';
+}
+},1000);
 </script></body>
 </html>
