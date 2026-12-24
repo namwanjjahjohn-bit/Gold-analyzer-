@@ -513,5 +513,26 @@ w.style.color='green';
 }
 w.style.fontWeight='bold';
 },1000);
+</script><script>
+let box=document.createElement('div');
+box.innerHTML='<p><b>Broker Spread (e.g. 0.30)</b></p><input id="spreadInput" type="number" step="0.01" placeholder="0.30" style="width:100%;padding:12px;font-size:18px;"><p id="spreadWarn"></p>';
+document.body.prepend(box);
+
+setInterval(function(){
+let s=parseFloat(document.getElementById('spreadInput').value);
+let w=document.getElementById('spreadWarn');
+if(!s){w.innerText='';return;}
+if(s>0.50){
+w.innerText='🔴 SPREAD TOO HIGH: '+s.toFixed(2)+'. Do not trade, wait for spread to drop.';
+w.style.color='red';
+}else if(s>0.35){
+w.innerText='🟠 SPREAD HIGH: '+s.toFixed(2)+'. Be careful.';
+w.style.color='orange';
+}else{
+w.innerText='✅ SPREAD OK: '+s.toFixed(2);
+w.style.color='green';
+}
+w.style.fontWeight='bold';
+},500);
 </script></body>
 </html>
