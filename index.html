@@ -722,5 +722,36 @@ if(e.children.length==0 && e.innerText.includes('POSSIBLE'))res=e.innerText;
 });
 card.innerText='🏆 GOLDNEX AI SIGNAL\n'+res+'\n'+document.getElementById('sltp').innerText+'\n'+document.getElementById('confBox').innerText+'\n'+document.getElementById('finalVerdict').innerText;
 },500);
+</script><script>
+setTimeout(function(){
+let tf=document.createElement('div');
+tf.innerHTML='<button onclick="setTF(1)">M1</button> <button onclick="setTF(5)">M5</button> <button onclick="setTF(15)">M15</button> <button onclick="setTF(60)">H1</button>';
+tf.style.cssText='text-align:center;margin:8px;';
+tf.querySelectorAll('button').forEach(function(b){b.style.cssText='padding:10px 18px;font-weight:bold;border-radius:8px;';});
+let chart=document.querySelector('iframe');
+chart.parentNode.insertBefore(tf,chart);
+
+let tp=document.createElement('p');
+tp.id='tp12';
+tp.style.fontWeight='bold';
+let card=document.getElementById('signalCard');
+card.parentNode.insertBefore(tp,card.nextSibling);
+},1200);
+
+function setTF(min){
+let chart=document.querySelector('iframe');
+chart.src='https://www.tradingview.com/widgetembed/?symbol=OANDA%3AXAUUSD&interval='+min+'&theme=dark&style=1&locale=en&studies=STD%3BEMA&studies=STD%3BRSI';
+}
+
+setInterval(function(){
+let tp=document.getElementById('tp12');
+let d=document.getElementById('sltp');
+if(!tp||!d)return;
+let m=d.innerText.match(/Entry: ([0-9.]+) \| Stop Loss: ([0-9.]+) \| Take Profit: ([0-9.]+)/);
+if(!m)return;
+let entry=parseFloat(m[1]),tp2=parseFloat(m[3]);
+let tp1=entry+(tp2-entry)/2;
+tp.innerText='🎯 TP1: '+tp1.toFixed(2)+'  |  🎯 TP2: '+tp2.toFixed(2);
+},500);
 </script></body>
 </html>
