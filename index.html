@@ -614,5 +614,17 @@ verdict.style.background='#e5ffe5';
 verdict.style.color='green';
 }
 },500);
+</script><script>
+setTimeout(function(){
+let header=document.querySelector('h1');
+if(!header)return;
+let verdict=document.getElementById('finalVerdict');
+let news=document.getElementById('newsInput').parentNode;
+let lot=document.getElementById('balInput').parentNode;
+let spread=document.getElementById('spreadInput').parentNode;
+[spread,lot,news,verdict].forEach(function(el){
+header.parentNode.insertBefore(el,header.nextSibling);
+});
+},500);
 </script></body>
 </html>
