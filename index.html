@@ -560,5 +560,30 @@ out.style.color='green';
 }
 out.style.fontWeight='bold';
 },500);
+</script><script>
+let newsBox=document.createElement('div');
+newsBox.innerHTML='<p><b>High Impact News Time (e.g. 15:30)</b></p><input id="newsInput" type="time" style="width:100%;padding:12px;font-size:18px;"><p id="newsWarn"></p>';
+document.body.prepend(newsBox);
+
+setInterval(function(){
+let v=document.getElementById('newsInput').value;
+let w=document.getElementById('newsWarn');
+if(!v){w.innerText='';return;}
+let p=v.split(':');
+let news=new Date();
+news.setHours(parseInt(p[0]),parseInt(p[1]),0,0);
+let diff=Math.round((news-new Date())/60000);
+if(diff>=-30 && diff<=30){
+w.innerText='🔴 NEWS DANGER: News in '+diff+' mins. Do not trade 30 mins before/after.';
+w.style.color='red';
+}else if(diff>30 && diff<=60){
+w.innerText='🟠 NEWS SOON: News in '+diff+' mins. Be careful.';
+w.style.color='orange';
+}else{
+w.innerText='✅ NEWS CLEAR: News in '+diff+' mins.';
+w.style.color='green';
+}
+w.style.fontWeight='bold';
+},500);
 </script></body>
 </html>
