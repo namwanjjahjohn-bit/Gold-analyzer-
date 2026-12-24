@@ -534,5 +534,31 @@ w.style.color='green';
 }
 w.style.fontWeight='bold';
 },500);
+</script><script>
+let lotBox=document.createElement('div');
+lotBox.innerHTML='<p><b>Account Balance ($)</b></p><input id="balInput" type="number" placeholder="100" style="width:100%;padding:12px;font-size:18px;"><p><b>Risk %</b></p><input id="riskInput" type="number" value="1" style="width:100%;padding:12px;font-size:18px;"><p id="lotResult"></p>';
+document.body.prepend(lotBox);
+
+setInterval(function(){
+let bal=parseFloat(document.getElementById('balInput').value);
+let riskP=parseFloat(document.getElementById('riskInput').value);
+let d=document.getElementById('sltp');
+let out=document.getElementById('lotResult');
+if(!bal||!riskP||!d){out.innerText='Tap ANALYSE MARKET first, then enter balance.';return;}
+let m=d.innerText.match(/Entry: ([0-9.]+) \| Stop Loss: ([0-9.]+)/);
+if(!m)return;
+let dist=Math.abs(parseFloat(m[1])-parseFloat(m[2]));
+let riskMoney=bal*riskP/100;
+let lot=riskMoney/(dist*100);
+lot=Math.floor(lot*100)/100;
+if(lot<0.01){
+out.innerText='🔴 LOT TOO SMALL: Risk $'+riskMoney.toFixed(2)+' with SL distance '+dist.toFixed(2)+' is below 0.01 lot. Do not trade or increase balance.';
+out.style.color='red';
+}else{
+out.innerText='✅ SAFE LOT: '+lot.toFixed(2)+' | Risk: $'+riskMoney.toFixed(2)+' | SL Distance: '+dist.toFixed(2);
+out.style.color='green';
+}
+out.style.fontWeight='bold';
+},500);
 </script></body>
 </html>
