@@ -823,5 +823,53 @@ hist.innerText='📜 SIGNAL HISTORY\nNo signals saved yet';
 hist.parentNode.appendChild(clear);
 }
 },1500);
+</script><script>
+let autoOn=false,autoTimer=null,beeped=false;
+
+setTimeout(function(){
+let btn=document.createElement('button');
+btn.id='autoBtn';
+btn.innerText='▶️ START AUTO REFRESH (60s)';
+btn.style.cssText='width:100%;padding:14px;font-size:18px;font-weight:bold;margin:8px 0;background:green;color:white;';
+btn.onclick=function(){
+autoOn=!autoOn;
+btn.innerText=autoOn?'⏹ STOP AUTO REFRESH':'▶️ START AUTO REFRESH (60s)';
+btn.style.background=autoOn?'red':'green';
+if(autoOn){runAuto();autoTimer=setInterval(runAuto,60000);}
+else clearInterval(autoTimer);
+};
+let card=document.getElementById('signalCard');
+card.parentNode.insertBefore(btn,card);
+},1600);
+
+function runAuto(){
+document.querySelectorAll('button').forEach(function(b){
+if(b.innerText.includes('AUTO-FILL')||b.innerText.includes('LIVE PRICE:'))b.click();
+});
+setTimeout(function(){
+document.querySelectorAll('button').forEach(function(b){
+if(b.innerText.trim()=='ANALYSE MARKET')b.click();
+});
+},2000);
+}
+
+setInterval(function(){
+let conf=document.getElementById('confBox');
+if(!conf)return;
+let m=conf.innerText.match(/([0-9]+)%/);
+if(!m)return;
+let score=parseInt(m[1]);
+if(score>=70 && !beeped){
+beeped=true;
+let ctx=new (window.AudioContext||window.webkitAudioContext)();
+let osc=ctx.createOscillator();
+osc.frequency.value=880;
+osc.connect(ctx.destination);
+osc.start();
+setTimeout(function(){osc.stop();},1000);
+alert('🟢 HIGH CONFIDENCE: '+score+'%');
+}
+if(score<70)beeped=false;
+},500);
 </script></body>
 </html>
