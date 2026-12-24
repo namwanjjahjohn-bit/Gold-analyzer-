@@ -474,5 +474,26 @@ w.innerText=open?'✅ Session open: London / New York time.':'🔴 SESSION CLOSE
 w.style.color=open?'green':'red';
 w.style.fontWeight='bold';
 },1000);
+</script><script>
+setInterval(function(){
+let res=null;
+document.querySelectorAll('div,p,h2,h3').forEach(function(e){
+if(e.children.length==0 && e.innerText.includes('POSSIBLE'))res=e;
+});
+if(!res)return;
+let price=parseFloat(document.querySelector('input[placeholder*="3581"]').value);
+let sup=parseFloat(document.querySelector('input[placeholder*="3576"]').value);
+let resi=parseFloat(document.querySelector('input[placeholder*="3583"]').value);
+let sell=res.innerText.includes('SELL');
+let sl=sell?resi:sup;
+let tp=sell?sup:resi;
+let risk=Math.abs(sl-price);
+let reward=Math.abs(tp-price);
+let rr=risk?(reward/risk).toFixed(2):0;
+let d=document.getElementById('sltp');
+if(!d){d=document.createElement('p');d.id='sltp';res.parentNode.appendChild(d);}
+d.innerText='Entry: '+price.toFixed(2)+' | Stop Loss: '+sl.toFixed(2)+' | Take Profit: '+tp.toFixed(2)+' | Risk:Reward = 1:'+rr;
+d.style.fontWeight='bold';
+},1000);
 </script></body>
 </html>
