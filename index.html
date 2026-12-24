@@ -495,5 +495,23 @@ if(!d){d=document.createElement('p');d.id='sltp';res.parentNode.appendChild(d);}
 d.innerText='Entry: '+price.toFixed(2)+' | Stop Loss: '+sl.toFixed(2)+' | Take Profit: '+tp.toFixed(2)+' | Risk:Reward = 1:'+rr;
 d.style.fontWeight='bold';
 },1000);
+</script><script>
+setInterval(function(){
+let d=document.getElementById('sltp');
+if(!d)return;
+let m=d.innerText.match(/1:([0-9.]+)/);
+if(!m)return;
+let rr=parseFloat(m[1]);
+let w=document.getElementById('rrWarn');
+if(!w){w=document.createElement('p');w.id='rrWarn';d.parentNode.appendChild(w);}
+if(rr<1.5){
+w.innerText='🟠 RR TOO LOW: 1:'+rr.toFixed(2)+'. Aim for 1:1.5 or higher. Edit Support/Resistance from real chart.';
+w.style.color='orange';
+}else{
+w.innerText='✅ RR GOOD: 1:'+rr.toFixed(2);
+w.style.color='green';
+}
+w.style.fontWeight='bold';
+},1000);
 </script></body>
 </html>
