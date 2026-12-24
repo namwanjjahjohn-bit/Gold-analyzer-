@@ -903,5 +903,17 @@ if(b.innerText.trim()=='ANALYSE MARKET')b.click();
 
 setTimeout(autoFillAll,1800);
 setInterval(autoFillAll,60000);
+</script><script>
+setInterval(function(){
+document.querySelectorAll('select').forEach(function(s){
+if(s.value)return;
+let opts=[...s.options];
+let best=opts.find(o=>/yes|planned|done/i.test(o.text)) || opts.find(o=>o.value);
+if(best){
+s.value=best.value;
+s.dispatchEvent(new Event('change',{bubbles:true}));
+}
+});
+},1000);
 </script></body>
 </html>
