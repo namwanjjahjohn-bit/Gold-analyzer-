@@ -667,5 +667,32 @@ box.innerHTML='<p><b>📈 LIVE XAU/USD CHART</b></p><iframe src="https://www.tra
 let header=document.querySelector('h1');
 header.parentNode.insertBefore(box,header.nextSibling);
 },800);
+</script><script>
+setTimeout(function(){
+let box=document.createElement('div');
+box.id='confBox';
+box.style.cssText='padding:12px;margin:8px 0;font-weight:bold;text-align:center;border-radius:10px;background:#222;color:white;';
+let v=document.getElementById('finalVerdict');
+v.parentNode.insertBefore(box,v.nextSibling);
+},900);
+
+setInterval(function(){
+let box=document.getElementById('confBox');
+if(!box)return;
+if(!document.getElementById('sltp')){box.innerText='Confidence: --%  Tap ANALYSE first';return;}
+let score=90;
+function bad(id,text,points){
+let e=document.getElementById(id);
+if(e && e.innerText.includes(text))score-=points;
+}
+bad('sessWarn','CLOSED',25);
+bad('spreadWarn','TOO HIGH',15);
+bad('newsWarn','DANGER',20);
+bad('rrWarn','TOO LOW',15);
+bad('lotResult','TOO SMALL',15);
+if(score<5)score=5;
+let label=score>=70?'🟢 HIGH':score>=45?'🟠 MEDIUM':'🔴 LOW';
+box.innerText='Confidence: '+score+'%  '+label;
+},500);
 </script></body>
 </html>
