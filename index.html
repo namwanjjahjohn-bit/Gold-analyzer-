@@ -948,5 +948,28 @@ let scenario=change<-1&&!nearSup?'SELL scenario only on pullback, invalid above 
 box.innerText='🤖 GOLDNEX AI ANALYSIS\nTrend: '+trend+' ('+change.toFixed(2)+' move)\nSupport: '+support.toFixed(2)+'\nResistance: '+resistance.toFixed(2)+'\nLocation: '+location+'\nScenario: '+scenario+'\nSamples collected: '+prices.length;
 }catch(e){}
 },10000);
-</script></body>
+</script><script>
+setTimeout(function(){
+let box=document.createElement('div');
+box.id='btcBox';
+box.style.cssText='background:#f7931a;color:black;padding:16px;border-radius:12px;font-weight:bold;white-space:pre-line;margin:10px 0;';
+box.innerText='₿ BTC AUTO ANALYSIS\nLoading BTC candles...';
+let card=document.getElementById('signalCard');
+card.parentNode.appendChild(box);
+},2100);
+
+async function btcUpdate(){
+let box=document.getElementById('btcBox');
+if(!box)return;
+try{
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&limit=50');
+let k=await r.json();
+let highs=k.map(c=>+c[2]),lows=k.map(c=>+c[3]),closes=k.map(c=>+c[4]);
+let price=closes[closes.length-1];
+let resistance=Math.max(...highs.slice(-20));
+let support=Math.min(...lows.slice(-20));
+let trend=price>closes[0]?'BULLISH':'BEARISH';
+let mid=(resistance+support)/2;
+let scenario,entry,sl,tp;
+if(price>mid&&price<resistance*0.998){scenario='WAIT: near resistance, buy pullback';entry=support+(resistance-support)*0.25;sl=support*0.998</body>
 </html>
