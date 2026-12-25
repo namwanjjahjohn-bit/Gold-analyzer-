@@ -1122,5 +1122,12 @@ drawBoth('goldChart','PAXGUSDT','GOLD');
 drawBoth('btcChart','BTCUSDT','BTC');
 }
 setInterval(drawAll,5000);setTimeout(drawAll,4000);
+</script><script>
+setInterval(function(){
+['goldChart','btcChart'].forEach(function(id){
+let c=document.getElementById(id);
+if(c){c.height=460;c.style.height='auto';}
+});
+},1000);
 </script></body>
 </html>
