@@ -1429,5 +1429,44 @@ line(sl,'pink','SL',true,false);
 checkAlert(price,bullish?buyEntry:999999999,bullish?-1:sellEntry,title);
 }catch(e){}
 }
+</script><script>
+setTimeout(function(){
+let b=document.getElementById('btcBox');
+if(!b)return;
+let d=document.createElement('div');
+d.id='btcSellBox';
+d.style.cssText='margin-top:12px;padding-top:10px;border-top:3px solid black;';
+b.appendChild(d);
+},3000);
+
+async function updateSellBox(){
+let d=document.getElementById('btcSellBox');
+if(!d)return;
+try{
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&limit=50');
+let k=await r.json();
+let highs=k.map(v=>+v[2]),lows=k.map(v=>+v[3]),closes=k.map(v=>+v[4]);
+let price=closes[closes.length-1];
+let sma=closes.slice(-20).reduce((a,b)=>a+b,0)/20;
+let bullish=price>sma;
+let resistance=Math.max(...highs.slice(-20));
+let support=Math.min(...lows.slice(-20));
+let range=resistance-support;
+let entry=resistance-range*0.10;
+let sl=resistance+range*0.08;
+let tp=support;
+let rr=((entry-tp)/(sl-entry)).toFixed(2);
+let near=Math.abs(price-entry)/price<0.003;
+d.innerHTML=
+'--- SELL TRADE BOX ---<br>'+
+'Sell Entry: '+Math.round(entry)+'<br>'+
+'Sell Stop Loss: '+Math.round(sl)+'<br>'+
+'Sell Take Profit: '+Math.round(tp)+'<br>'+
+'Sell Risk:Reward: 1:'+rr+'<br>'+
+(bullish?'⚠️ AGAINST TREND: trend BULLISH, sell only if rejection at resistance':'✅ WITH TREND: trend BEARISH')+'<br>'+
+(near?'🔴 PRICE NEAR SELL ENTRY':'⏳ WAIT: price not at sell entry');
+}catch(e){}
+}
+setInterval(updateSellBox,10000);setTimeout(updateSellBox,4000);
 </script></body>
 </html>
