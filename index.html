@@ -2007,5 +2007,62 @@ d.style.background='black';
 check2();
 setInterval(check2,5000);
 })();
+</script><style>
+#signalNow2{display:none!important;}
+</style>
+<script>
+(function(){
+let old=document.getElementById('signalNow2');
+if(old)old.remove();
+let d=document.createElement('div');
+d.id='signalNow3';
+d.style.cssText='position:fixed;top:65px;left:50%;transform:translateX(-50%);z-index:99999;background:black;color:white;font-weight:bold;padding:12px 18px;border-radius:12px;border:3px solid orange;font-size:17px;text-align:center;width:85%;max-width:500px;line-height:1.4;';
+d.innerText='⏳ SIGNAL LOADING...';
+document.body.appendChild(d);
+
+async function trend3(symbol){
+let k=await (await fetch('https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval=1h&limit=50')).json();
+let c=k.map(v=>+v[4]);
+let sma20=c.slice(-20).reduce((a,b)=>a+b,0)/20;
+let sma50=c.reduce((a,b)=>a+b,0)/50;
+return c[c.length-1]>sma20&&sma20>sma50;
+}
+
+async function check3(){
+try{
+let btcBull=await trend3('BTCUSDT');
+let tb=await (await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT')).json();
+let btcPrice=Number(tb.price);
+let kb=await (await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&limit=50')).json();
+let resB=Math.max(...kb.slice(-20).map(v=>+v[2]));
+let supB=Math.min(...kb.slice(-20).map(v=>+v[3]));
+let rangeB=resB-supB;
+let btcBuy=supB+rangeB*0.25,btcSell=resB-rangeB*0.10;
+let btcLine='⏳ BTC WAIT '+Math.round(btcPrice)+' | Buy '+Math.round(btcBuy)+' Sell '+Math.round(btcSell);
+if(btcBull&&Math.abs(btcPrice-btcBuy)/btcPrice<0.0015)btcLine='🟢 BTC BUY NOW '+Math.round(btcPrice);
+if(!btcBull&&Math.abs(btcPrice-btcSell)/btcPrice<0.0015)btcLine='🔴 BTC SELL NOW '+Math.round(btcPrice);
+
+let goldBull=await trend3('PAXGUSDT');
+let g=await (await fetch('https://api.gold-api.com/price/XAU')).json();
+let goldPrice=Number(g.price);
+let kg=await (await fetch('https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=15m&limit=50')).json();
+let offset=goldPrice-(+kg[kg.length-1][4]);
+kg=kg.map(v=>[v[0],+v[1]+offset,+v[2]+offset,+v[3]+offset,+v[4]+offset]);
+let resG=Math.max(...kg.slice(-20).map(v=>v[2]));
+let supG=Math.min(...kg.slice(-20).map(v=>v[3]));
+let rangeG=resG-supG;
+let goldBuy=supG+rangeG*0.25,goldSell=resG-rangeG*0.10;
+let goldLine='⏳ GOLD WAIT '+goldPrice.toFixed(2)+' | Buy '+goldBuy.toFixed(2)+' Sell '+goldSell.toFixed(2);
+if(goldBull&&Math.abs(goldPrice-goldBuy)/goldPrice<0.001)goldLine='🟢 GOLD BUY NOW '+goldPrice.toFixed(2);
+if(!goldBull&&Math.abs(goldPrice-goldSell)/goldPrice<0.001)goldLine='🔴 GOLD SELL NOW '+goldPrice.toFixed(2);
+
+let time=new Date().toLocaleTimeString();
+d.innerHTML=btcLine+'<br>'+goldLine+'<br><span style="font-size:13px">'+time+'</span>';
+d.style.background=(btcLine.includes('NOW')||goldLine.includes('NOW'))?'green':'black';
+}catch(e){d.innerText='SIGNAL ERROR';}
+}
+check3();
+setInterval(check3,5000);
+})();
 </script></body>
 </html>
