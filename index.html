@@ -1887,5 +1887,68 @@ d.innerHTML=
 }
 setInterval(updateBtcSellStable,10000);
 setTimeout(updateBtcSellStable,2000);
+</script><script>
+let lastSignal='';
+setInterval(function(){
+if(!document.getElementById('signalNow')){
+let d=document.createElement('div');
+d.id='signalNow';
+d.style.cssText='position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:10000;background:black;color:white;font-weight:bold;padding:12px 18px;border-radius:12px;border:3px solid orange;font-size:18px;text-align:center;';
+d.innerText='⏳ NO TRADE: WAIT';
+document.body.appendChild(d);
+}
+},500);
+
+async function checkExactSignal(){
+let d=document.getElementById('signalNow');
+if(!d)return;
+try{
+let signals=[];
+
+// BTC
+let btcBull=await trendFinal('BTCUSDT');
+let tb=await (await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT')).json();
+let btcPrice=Number(tb.price);
+let kb=await (await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&limit=50')).json();
+let resB=Math.max(...kb.slice(-20).map(v=>+v[2]));
+let supB=Math.min(...kb.slice(-20).map(v=>+v[3]));
+let rangeB=resB-supB;
+let btcBuy=supB+rangeB*0.25, btcSell=resB-rangeB*0.10;
+if(btcBull && Math.abs(btcPrice-btcBuy)/btcPrice<0.0015)signals.push('🟢 BTC BUY NOW '+Math.round(btcPrice));
+if(!btcBull && Math.abs(btcPrice-btcSell)/btcPrice<0.0015)signals.push('🔴 BTC SELL NOW '+Math.round(btcPrice));
+
+// GOLD
+let goldBull=await trendFinal('PAXGUSDT');
+let g=await (await fetch('https://api.gold-api.com/price/XAU')).json();
+let goldPrice=Number(g.price);
+let kg=await (await fetch('https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=15m&limit=50')).json();
+let offset=goldPrice-(+kg[kg.length-1][4]);
+kg=kg.map(v=>[v[0],+v[1]+offset,+v[2]+offset,+v[3]+offset,+v[4]+offset]);
+let resG=Math.max(...kg.slice(-20).map(v=>v[2]));
+let supG=Math.min(...kg.slice(-20).map(v=>v[3]));
+let rangeG=resG-supG;
+let goldBuy=supG+rangeG*0.25, goldSell=resG-rangeG*0.10;
+if(goldBull && Math.abs(goldPrice-goldBuy)/goldPrice<0.001)signals.push('🟢 GOLD BUY NOW '+goldPrice.toFixed(2));
+if(!goldBull && Math.abs(goldPrice-goldSell)/goldPrice<0.001)signals.push('🔴 GOLD SELL NOW '+goldPrice.toFixed(2));
+
+let time=new Date().toLocaleTimeString();
+if(signals.length){
+let text=signals.join('<br>')+'<br>'+time;
+d.innerHTML=text;
+d.style.background=signals[0].includes('BUY')?'green':'red';
+if(lastSignal!==signals.join()){
+lastSignal=signals.join();
+if(navigator.vibrate)navigator.vibrate([300,100,300]);
+try{new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg').play();}catch(e){}
+}
+}else{
+d.innerHTML='⏳ NO TRADE: WAIT<br><span style="font-size:13px">BTC '+Math.round(btcPrice)+' | GOLD '+goldPrice.toFixed(2)+' | '+time+'</span>';
+d.style.background='black';
+lastSignal='';
+}
+}catch(e){}
+}
+setInterval(checkExactSignal,5000);
+setTimeout(checkExactSignal,2000);
 </script></body>
 </html>
