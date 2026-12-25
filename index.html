@@ -1831,5 +1831,16 @@ if(s)s.innerHTML=
 }catch(e){}
 }
 setInterval(updateFinalBoxes,10000);setTimeout(updateFinalBoxes,2000);
+</script><style>
+#btcSellFixed,#entryPanel,#btcSellBox2{display:none!important;}
+#btcSellFinal{position:fixed!important;left:10px!important;bottom:70px!important;z-index:9999!important;}
+</style>
+<script>
+setInterval(function(){
+['btcSellFixed','entryPanel','btcSellBox2','goldOrangeBox'].forEach(function(id){
+let e=document.getElementById(id);
+if(e)e.remove();
+});
+},300);
 </script></body>
 </html>
