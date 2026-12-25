@@ -9,6 +9,7 @@ body{margin:0;background:#0b0e14;color:white;font-family:Arial;padding:12px}
 .card{background:#151a24;border:1px solid #333;border-radius:14px;padding:14px;margin-top:12px}
 .name{font-size:20px;font-weight:bold}.price{font-size:28px;font-weight:bold;margin:6px 0}
 .small{font-size:14px;line-height:1.6;color:#ddd}.buy{color:#00e676}.sell{color:#ff5252}.wait{color:#ffca28}
+.daily{background:#000;border:2px solid #ffca28;border-radius:12px;padding:12px;margin-top:12px;font-size:16px;line-height:1.7;font-weight:bold}
 canvas{width:100%;height:220px;background:#0b0e14;border-radius:10px;margin-top:10px}
 </style>
 </head>
@@ -67,19 +68,37 @@ if(a.type=='crypto'){price=+(await j('https://api.binance.com/api/v3/ticker/pric
 else{price=+(await j('https://api.gold-api.com/price/'+(a.type=='gold'?'XAU':'XAG'))).price}
 if(!state[a.name]||state[a.name].price!==price)state[a.name]={price,time:Date.now()};
 let frozen=Date.now()-state[a.name].time>90000;
-let k1h=await kl(a.pair,'1h',50),k15=await kl(a.pair,'15m',50),k1=await kl(a.pair,'1m',10);
+let k1h=await kl(a.pair,'1h',50),k15=await kl(a.pair,'15m',50),k1=await kl(a.pair,'1m',10),k4=await kl(a.pair,'4h',50);
 let bull=trend(k1h),c1=conf(k1),ratio=price/(+k15[k15.length-1][4]);
 let r=Math.max(...k15.slice(-20).map(v=>+v[2]))*ratio;
 let s=Math.min(...k15.slice(-20).map(v=>+v[3]))*ratio;
 let buy=s+(r-s)*0.25,sell=r-(r-s)*0.10,entry=bull?buy:sell;
 let sl=bull?s-(r-s)*0.05:r+(r-s)*0.05,tp=bull?r:s;
+// DAILY PLAN from 4H
+let dbull=trend(k4);
+let dr=Math.max(...k4.slice(-18).map(v=>+v[2]))*ratio;
+let ds=Math.min(...k4.slice(-18).map(v=>+v[3]))*ratio;
+let drange=dr-ds;
+let dentry=dbull?ds+drange*0.35:dr-drange*0.35;
+let dsl=dbull?ds-drange*0.12:dr+drange*0.12;
+let dtp=dbull?dr:ds;
+let drr=Math.abs(dtp-dentry)/Math.abs(dentry-dsl);
+let dist=Math.abs(price-dentry)/price*100;
+let dstatus=frozen?'⛔ MARKET CLOSED':dist<0.15?'🟢 ACTIVE ZONE - ENTER NOW':'📌 PLACE LIMIT ORDER, WAIT PRICE';
 let signal='⏳ WAIT',cls='wait';
 if(frozen){signal='⛔ MARKET CLOSED / FROZEN';cls='sell'}
 else if(bull&&Math.abs(price-buy)/price<0.0015&&c1=='UP'){signal='🟢 BUY NOW';cls='buy';best='🟢 '+a.name+' BUY NOW '+price.toFixed(a.dec);bg='green'}
 else if(!bull&&Math.abs(price-sell)/price<0.0015&&c1=='DOWN'){signal='🔴 SELL NOW';cls='sell';best='🔴 '+a.name+' SELL NOW '+price.toFixed(a.dec);bg='#7a0000'}
 let rr=Math.abs(tp-entry)/Math.abs(entry-sl);
 charts[a.name]={k:k15.slice(-35),ratio,price,s,r,entry,sl,tp,dec:a.dec};
-html+='<div class="card"><div class="name">'+a.name+' 1H '+(bull?'🟢 BULLISH':'🔴 BEARISH')+'</div><div class="price">'+price.toFixed(a.dec)+'</div><div class="'+cls+'" style="font-size:20px;font-weight:bold">'+signal+(bull?' 🟢 BUY BOX':' 🔴 SELL BOX')+'</div><canvas id="ch_'+a.name+'"></canvas><div class="small">1m: '+(c1=='UP'?'🟢 UP':c1=='DOWN'?'🔴 DOWN':'⚪ FLAT')+'<br>Entry: '+entry.toFixed(a.dec)+'<br>SL: '+sl.toFixed(a.dec)+' | TP: '+tp.toFixed(a.dec)+'<br>RR 1:'+rr.toFixed(2)+'<br>Support: '+s.toFixed(a.dec)+' | Resistance: '+r.toFixed(a.dec)+'</div></div>';
+html+='<div class="card"><div class="name">'+a.name+' 1H '+(bull?'🟢 BULLISH':'🔴 BEARISH')+'</div><div class="price">'+price.toFixed(a.dec)+'</div><div class="'+cls+'" style="font-size:20px;font-weight:bold">'+signal+(bull?' 🟢 BUY BOX':' 🔴 SELL BOX')+'</div><canvas id="ch_'+a.name+'"></canvas><div class="small">1m: '+(c1=='UP'?'🟢 UP':c1=='DOWN'?'🔴 DOWN':'⚪ FLAT')+'<br>Entry: '+entry.toFixed(a.dec)+' | SL: '+sl.toFixed(a.dec)+' | TP: '+tp.toFixed(a.dec)+'<br>RR 1:'+rr.toFixed(2)+'</div>'
++'<div class="daily">📅 DAILY PLAN - FULL DAY<br>'
++(dbull?'🟢 BUY LIMIT':'🔴 SELL LIMIT')+'<br>'
++'Entry: '+dentry.toFixed(a.dec)+'<br>'
++'SL: '+dsl.toFixed(a.dec)+'<br>'
++'TP: '+dtp.toFixed(a.dec)+'<br>'
++'RR 1:'+drr.toFixed(2)+' | Distance: '+dist.toFixed(2)+'%<br>'
++dstatus+'<br><span style="font-size:13px">Valid today, cancel tomorrow if not filled</span></div></div>';
 }catch(e){html+='<div class="card">'+a.name+' ERROR</div>'}}
 let y=window.scrollY;
 document.getElementById('cards').innerHTML=html;
