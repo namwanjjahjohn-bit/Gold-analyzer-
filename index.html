@@ -1675,5 +1675,85 @@ Math.abs(realGold-sellEntry)/realGold<0.001?'🔴 PRICE NEAR SELL ENTRY':'⏳ WA
 }catch(e){}
 }
 setInterval(updateGoldOrange,10000);setTimeout(updateGoldOrange,2000);
+</script><script>
+async function getTrend(symbol){
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval=1h&limit=50');
+let k=await r.json();
+let closes=k.map(v=>+v[4]);
+let price=closes[closes.length-1];
+let sma20=closes.slice(-20).reduce((a,b)=>a+b,0)/20;
+let sma50=closes.reduce((a,b)=>a+b,0)/50;
+return price>sma20&&sma20>sma50;
+}
+
+async function updateGoldOrange(){
+let d=document.getElementById('goldOrangeBox');
+if(!d)return;
+try{
+let bullish=await getTrend('PAXGUSDT');
+let g=await (await fetch('https://api.gold-api.com/price/XAU')).json();
+let realGold=Number(g.price);
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=15m&limit=50');
+let k=await r.json();
+let offset=realGold-(+k[k.length-1][4]);
+k=k.map(v=>[v[0],+v[1]+offset,+v[2]+offset,+v[3]+offset,+v[4]+offset]);
+let highs=k.map(v=>v[2]),lows=k.map(v=>v[3]);
+let resistance=Math.max(...highs.slice(-20));
+let support=Math.min(...lows.slice(-20));
+let range=resistance-support;
+let buyEntry=support+range*0.25;
+let buySL=support-range*0.08;
+let buyTP=resistance;
+let sellEntry=resistance-range*0.10;
+let sellSL=resistance+range*0.08;
+let sellTP=support;
+d.innerHTML=
+'--- GOLD TRADE BOX ---<br>'+
+'Gold Price: '+realGold.toFixed(2)+'<br>'+
+'Trend 1H: '+(bullish?'🟢 BULLISH':'🔴 BEARISH')+'<br>'+
+'Resistance: '+resistance.toFixed(2)+' | Support: '+support.toFixed(2)+'<br><br>'+
+'🟢 BUY TRADE BOX<br>'+
+'Buy Entry: '+buyEntry.toFixed(2)+'<br>'+
+'Buy Stop Loss: '+buySL.toFixed(2)+'<br>'+
+'Buy Take Profit: '+buyTP.toFixed(2)+'<br>'+
+'Buy Risk:Reward: 1:'+((buyTP-buyEntry)/(buyEntry-buySL)).toFixed(2)+'<br>'+
+(bullish?'✅ WITH TREND':'⚠️ AGAINST BEARISH TREND')+'<br><br>'+
+'🔴 SELL TRADE BOX<br>'+
+'Sell Entry: '+sellEntry.toFixed(2)+'<br>'+
+'Sell Stop Loss: '+sellSL.toFixed(2)+'<br>'+
+'Sell Take Profit: '+sellTP.toFixed(2)+'<br>'+
+'Sell Risk:Reward: 1:'+((sellEntry-sellTP)/(sellSL-sellEntry)).toFixed(2)+'<br>'+
+(bullish?'⚠️ AGAINST BULLISH TREND':'✅ WITH TREND')+'<br>'+
+(Math.abs(realGold-buyEntry)/realGold<0.001?'🔴 PRICE NEAR BUY ENTRY':
+Math.abs(realGold-sellEntry)/realGold<0.001?'🔴 PRICE NEAR SELL ENTRY':'⏳ WAIT: price in middle');
+}catch(e){}
+}
+
+async function updateSellFixed(){
+let d=document.getElementById('btcSellFixed');
+if(!d)return;
+try{
+let bullish=await getTrend('BTCUSDT');
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&limit=50');
+let k=await r.json();
+let highs=k.map(v=>+v[2]),lows=k.map(v=>+v[3]),closes=k.map(v=>+v[4]);
+let price=closes[closes.length-1];
+let resistance=Math.max(...highs.slice(-20));
+let support=Math.min(...lows.slice(-20));
+let range=resistance-support;
+let entry=resistance-range*0.10;
+let sl=resistance+range*0.08;
+let tp=support;
+d.innerHTML=
+'BTC SELL BOX<br>'+
+'Entry: '+Math.round(entry)+'<br>'+
+'SL: '+Math.round(sl)+'<br>'+
+'TP: '+Math.round(tp)+'<br>'+
+'RR: 1:'+((entry-tp)/(sl-entry)).toFixed(2)+'<br>'+
+(bullish?'⚠️ AGAINST BULLISH 1H TREND':'✅ WITH BEARISH 1H TREND')+'<br>'+
+(Math.abs(price-entry)/price<0.003?'🔴 NEAR SELL ENTRY':'⏳ WAIT');
+}catch(e){}
+}
+setTimeout(function(){updateGoldOrange();updateSellFixed();},2500);
 </script></body>
 </html>
