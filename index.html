@@ -971,12 +971,20 @@ let support=Math.min(...lows.slice(-20));
 let trend=price>closes[0]?'BULLISH':'BEARISH';
 let mid=(resistance+support)/2;
 let scenario,entry,sl,tp;
-if(price>mid&&price<resistance*0.998){scenario='WAIT: near resistance, buy pullback';entry=support+(resistance-support)*0.25;sl=support*0.998<script>
+if(price>mid&&price<resistance*0.998){scenario='WAIT: near resistance, buy pullback';entry=support+(resistance-support)*0.25;sl=support*0.998;tp=resistance;}
+else if(price<=mid){scenario='BUY ZONE: near support';entry=price;sl=support*0.998;tp=resistance;}
+else{scenario='BREAKOUT: wait retest';entry=resistance;sl=resistance*0.997;tp=resistance+(resistance-support);}
+let rr=Math.abs(tp-entry)/Math.abs(entry-sl);
+box.innerText='₿ BTC AUTO ANALYSIS 15m\nPrice: '+price.toFixed(0)+'\nTrend: '+trend+'\nResistance line: '+resistance.toFixed(0)+'\nSupport line: '+support.toFixed(0)+'\nScenario: '+scenario+'\n--- TRADE BOX ---\nEntry: '+entry.toFixed(0)+'\nStop Loss: '+sl.toFixed(0)+'\nTake Profit: '+tp.toFixed(0)+'\nRisk:Reward: 1:'+rr.toFixed(2);
+}catch(e){box.innerText='BTC Error: '+e.message;}
+}
+setInterval(btcUpdate,15000);setTimeout(btcUpdate,2500);
+</script>
+<script>
 setInterval(function(){
 let b=document.getElementById('btcBox');
-if(b){
-b.style.cssText='background:#f7931a;color:black;padding:16px;border-radius:12px;font-weight:bold;white-space:pre-line;margin:10px auto;width:92%;max-width:600px;box-sizing:border-box;display:block;position:relative;left:0;';
-}
+if(b){b.style.cssText='background:#f7931a;color:black;padding:16px;border-radius:12px;font-weight:bold;white-space:pre-line;margin:10px auto;width:92%;max-width:600px;box-sizing:border-box;display:block;';}
 },1000);
-</script></body>
+</script>
+</body>
 </html>
