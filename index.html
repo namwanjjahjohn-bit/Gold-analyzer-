@@ -10,6 +10,7 @@ body{margin:0;background:#0b0e14;color:white;font-family:Arial;padding:12px}
 .name{font-size:20px;font-weight:bold}.price{font-size:28px;font-weight:bold;margin:6px 0}
 .small{font-size:14px;line-height:1.6;color:#ddd}.buy{color:#00e676}.sell{color:#ff5252}.wait{color:#ffca28}
 .daily{background:#000;border:2px solid #ffca28;border-radius:12px;padding:12px;margin-top:12px;font-size:16px;line-height:1.7;font-weight:bold}
+.news{background:#101826;border:2px solid #40c4ff;border-radius:12px;padding:12px;margin-top:12px;font-size:15px;line-height:1.7;font-weight:bold}
 canvas{width:100%;height:220px;background:#0b0e14;border-radius:10px;margin-top:10px}
 </style>
 </head>
@@ -17,12 +18,27 @@ canvas{width:100%;height:220px;background:#0b0e14;border-radius:10px;margin-top:
 <div id="banner">⏳ LOADING...</div><div id="cards"></div>
 <script>
 navigator.vibrate=function(){return false};
+// NEWS ANALYSIS - update score: +2 strong bull, +1 bull, 0 neutral, -1 bear, -2 strong bear
+const NEWS={
+BTC:{score:1,text:'🟢 ETF +$281M, broke 50k<br>🔴 Fed hike 85%, hot inflation'},
+GOLD:{score:-1,text:'🟢 Dollar weak<br>🔴 Fed hike, yields 5%, failed 3700'},
+ETH:{score:1,text:'🟢 Following BTC up<br>🔴 Fed hike risk'},
+SILVER:{score:0,text:'⚪ Following Gold, no own news'}
+};
 const assets=[
 {name:'BTC',pair:'BTCUSDT',type:'crypto',dec:0},
 {name:'GOLD',pair:'PAXGUSDT',type:'gold',dec:2},
 {name:'ETH',pair:'ETHUSDT',type:'crypto',dec:2},
 {name:'SILVER',pair:'PAXGUSDT',type:'silver',dec:2}];
-let state={},charts={},running=false;
+let state={},running=false;
+document.getElementById('cards').innerHTML=assets.map(a=>
+'<div class="card"><div class="name" id="n_'+a.name+'">'+a.name+'</div>'
++'<div class="price" id="p_'+a.name+'">...</div>'
++'<div id="sig_'+a.name+'" style="font-size:20px;font-weight:bold">⏳ LOADING</div>'
++'<canvas id="ch_'+a.name+'"></canvas>'
++'<div class="small" id="s_'+a.name+'"></div>'
++'<div class="news" id="news_'+a.name+'"></div>'
++'<div class="daily" id="d_'+a.name+'">📅 DAILY PLAN...</div></div>').join('');
 async function j(u){return await (await fetch(u)).json()}
 async function kl(p,i,l){return await j('https://api.binance.com/api/v3/klines?symbol='+p+'&interval='+i+'&limit='+l)}
 function trend(k){let c=k.map(v=>+v[4]);let a=c.slice(-20).reduce((x,y)=>x+y,0)/20;let b=c.reduce((x,y)=>x+y,0)/50;return c[c.length-1]>a&&a>b}
@@ -31,9 +47,9 @@ function line(x,W,H,Y,v,color,label,dec,right){
 let y=Y(v);if(y<25||y>H-5)return;
 x.strokeStyle=color;x.lineWidth=2;x.setLineDash([10,7]);
 x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();x.setLineDash([]);
-x.fillStyle='black';let t=label+' '+v.toFixed(dec);
-x.font='bold 23px Arial';let w=x.measureText(t).width+12;
-let tx=right?W-w-4:4;x.fillRect(tx,y-28,w,30);
+let t=label+' '+v.toFixed(dec);x.font='bold 23px Arial';
+let w=x.measureText(t).width+12,tx=right?W-w-4:4;
+x.fillStyle='black';x.fillRect(tx,y-28,w,30);
 x.fillStyle=color;x.fillText(t,tx+6,y-6);
 }
 function draw(id,d){
@@ -61,7 +77,7 @@ line(x,W,H,Y,d.price,'white','PRICE',d.dec,true);
 async function check(){
 if(running)return;running=true;
 try{
-let html='',best='⏳ WAIT - NO TRADE NOW',bg='black';charts={};
+let best='⏳ WAIT - NO TRADE NOW',bg='black';
 for(let a of assets){try{
 let price;
 if(a.type=='crypto'){price=+(await j('https://api.binance.com/api/v3/ticker/price?symbol='+a.pair)).price}
@@ -72,37 +88,43 @@ let k1h=await kl(a.pair,'1h',50),k15=await kl(a.pair,'15m',50),k1=await kl(a.pai
 let bull=trend(k1h),c1=conf(k1),ratio=price/(+k15[k15.length-1][4]);
 let r=Math.max(...k15.slice(-20).map(v=>+v[2]))*ratio;
 let s=Math.min(...k15.slice(-20).map(v=>+v[3]))*ratio;
-let buy=s+(r-s)*0.25,sell=r-(r-s)*0.10,entry=bull?buy:sell;
+let entry=bull?s+(r-s)*0.25:r-(r-s)*0.10;
 let sl=bull?s-(r-s)*0.05:r+(r-s)*0.05,tp=bull?r:s;
-// DAILY PLAN from 4H
 let dbull=trend(k4);
-let dr=Math.max(...k4.slice(-18).map(v=>+v[2]))*ratio;
-let ds=Math.min(...k4.slice(-18).map(v=>+v[3]))*ratio;
+let dr=Math.max(...k1h.slice(-24).map(v=>+v[2]))*ratio;
+let ds=Math.min(...k1h.slice(-24).map(v=>+v[3]))*ratio;
 let drange=dr-ds;
 let dentry=dbull?ds+drange*0.35:dr-drange*0.35;
 let dsl=dbull?ds-drange*0.12:dr+drange*0.12;
 let dtp=dbull?dr:ds;
 let drr=Math.abs(dtp-dentry)/Math.abs(dentry-dsl);
 let dist=Math.abs(price-dentry)/price*100;
-let dstatus=frozen?'⛔ MARKET CLOSED':dist<0.15?'🟢 ACTIVE ZONE - ENTER NOW':'📌 PLACE LIMIT ORDER, WAIT PRICE';
+// NEWS + CHART
+let ns=NEWS[a.name].score;
+let newsLabel=ns>0?'🟢 BULLISH +'+ns:ns<0?'🔴 BEARISH '+ns:'⚪ NEUTRAL 0';
+let agree=(bull&&ns>0)||(!bull&&ns<0);
+let conflict=(bull&&ns<0)||(!bull&&ns>0);
+let final=agree?(bull?'✅ STRONG BUY BIAS':'✅ STRONG SELL BIAS'):conflict?'⛔ CONFLICT CHART vs NEWS - WAIT':'⚪ WEAK BIAS - WAIT';
+let dstatus;
+if(frozen)dstatus='⛔ MARKET CLOSED';
+else if(dbull!==bull)dstatus='⛔ NO DAILY TRADE - 1H/4H CONFLICT';
+else if(conflict)dstatus='⛔ NO DAILY TRADE - NEWS CONFLICT';
+else if(dist>1.5)dstatus='⛔ TOO FAR - DO NOT PLACE';
+else if(dist<0.15)dstatus='🟢 ACTIVE ZONE - ENTER NOW';
+else dstatus='📌 PLACE LIMIT ORDER, WAIT PRICE';
 let signal='⏳ WAIT',cls='wait';
 if(frozen){signal='⛔ MARKET CLOSED / FROZEN';cls='sell'}
-else if(bull&&Math.abs(price-buy)/price<0.0015&&c1=='UP'){signal='🟢 BUY NOW';cls='buy';best='🟢 '+a.name+' BUY NOW '+price.toFixed(a.dec);bg='green'}
-else if(!bull&&Math.abs(price-sell)/price<0.0015&&c1=='DOWN'){signal='🔴 SELL NOW';cls='sell';best='🔴 '+a.name+' SELL NOW '+price.toFixed(a.dec);bg='#7a0000'}
+else if(agree&&bull&&Math.abs(price-entry)/price<0.0015&&c1=='UP'){signal='🟢 BUY NOW';cls='buy';best='🟢 '+a.name+' BUY NOW '+price.toFixed(a.dec);bg='green'}
+else if(agree&&!bull&&Math.abs(price-entry)/price<0.0015&&c1=='DOWN'){signal='🔴 SELL NOW';cls='sell';best='🔴 '+a.name+' SELL NOW '+price.toFixed(a.dec);bg='#7a0000'}
 let rr=Math.abs(tp-entry)/Math.abs(entry-sl);
-charts[a.name]={k:k15.slice(-35),ratio,price,s,r,entry,sl,tp,dec:a.dec};
-html+='<div class="card"><div class="name">'+a.name+' 1H '+(bull?'🟢 BULLISH':'🔴 BEARISH')+'</div><div class="price">'+price.toFixed(a.dec)+'</div><div class="'+cls+'" style="font-size:20px;font-weight:bold">'+signal+(bull?' 🟢 BUY BOX':' 🔴 SELL BOX')+'</div><canvas id="ch_'+a.name+'"></canvas><div class="small">1m: '+(c1=='UP'?'🟢 UP':c1=='DOWN'?'🔴 DOWN':'⚪ FLAT')+'<br>Entry: '+entry.toFixed(a.dec)+' | SL: '+sl.toFixed(a.dec)+' | TP: '+tp.toFixed(a.dec)+'<br>RR 1:'+rr.toFixed(2)+'</div>'
-+'<div class="daily">📅 DAILY PLAN - FULL DAY<br>'
-+(dbull?'🟢 BUY LIMIT':'🔴 SELL LIMIT')+'<br>'
-+'Entry: '+dentry.toFixed(a.dec)+'<br>'
-+'SL: '+dsl.toFixed(a.dec)+'<br>'
-+'TP: '+dtp.toFixed(a.dec)+'<br>'
-+'RR 1:'+drr.toFixed(2)+' | Distance: '+dist.toFixed(2)+'%<br>'
-+dstatus+'<br><span style="font-size:13px">Valid today, cancel tomorrow if not filled</span></div></div>';
-}catch(e){html+='<div class="card">'+a.name+' ERROR</div>'}}
-let y=window.scrollY;
-document.getElementById('cards').innerHTML=html;
-requestAnimationFrame(()=>{Object.keys(charts).forEach(n=>draw('ch_'+n,charts[n]));window.scrollTo(0,y)});
+document.getElementById('n_'+a.name).innerHTML=a.name+' 1H '+(bull?'🟢 BULLISH':'🔴 BEARISH');
+document.getElementById('p_'+a.name).innerHTML=price.toFixed(a.dec);
+let sg=document.getElementById('sig_'+a.name);sg.innerHTML=signal+(bull?' 🟢 BUY BOX':' 🔴 SELL BOX');sg.className=cls;
+document.getElementById('s_'+a.name).innerHTML='1m: '+(c1=='UP'?'🟢 UP':c1=='DOWN'?'🔴 DOWN':'⚪ FLAT')+'<br>Entry: '+entry.toFixed(a.dec)+' | SL: '+sl.toFixed(a.dec)+' | TP: '+tp.toFixed(a.dec)+'<br>RR 1:'+rr.toFixed(2);
+document.getElementById('news_'+a.name).innerHTML='📰 NEWS ANALYSIS: '+newsLabel+'<br>'+NEWS[a.name].text+'<br>'+final;
+document.getElementById('d_'+a.name).innerHTML='📅 DAILY PLAN - FULL DAY<br>4H '+(dbull?'🟢 BULLISH':'🔴 BEARISH')+'<br>'+(dbull?'🟢 BUY LIMIT':'🔴 SELL LIMIT')+'<br>Entry: '+dentry.toFixed(a.dec)+'<br>SL: '+dsl.toFixed(a.dec)+'<br>TP: '+dtp.toFixed(a.dec)+'<br>RR 1:'+drr.toFixed(2)+' | Distance: '+dist.toFixed(2)+'%<br>'+dstatus;
+draw('ch_'+a.name,{k:k15.slice(-35),ratio,price,s,r,entry,sl,tp,dec:a.dec});
+}catch(e){document.getElementById('sig_'+a.name).innerHTML=a.name+' ERROR'}}
 let b=document.getElementById('banner');b.innerHTML=best+'<br><span style="font-size:13px">LIVE '+new Date().toLocaleTimeString()+'</span>';b.style.background=bg;
 }finally{running=false}
 }
