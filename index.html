@@ -1622,5 +1622,58 @@ if(p)p.style.display='none';
 let s=document.getElementById('btcSellFixed');
 if(s)s.style.display='block';
 },300);
+</script><script>
+setInterval(function(){
+let p=document.getElementById('entryPanel');
+if(p)p.style.display='none';
+if(document.getElementById('goldOrangeBox'))return;
+let b=document.getElementById('aiBox');
+if(!b)return;
+let d=document.createElement('div');
+d.id='goldOrangeBox';
+d.style.cssText='background:orange;color:black;font-weight:bold;padding:15px;border-radius:15px;width:85%;max-width:560px;margin:10px auto;text-align:left;line-height:1.5;';
+d.innerText='GOLD TRADE BOX loading...';
+b.parentNode.insertBefore(d,b.nextSibling);
+},1000);
+
+async function updateGoldOrange(){
+let d=document.getElementById('goldOrangeBox');
+if(!d)return;
+try{
+let g=await (await fetch('https://api.gold-api.com/price/XAU')).json();
+let realGold=Number(g.price);
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=15m&limit=50');
+let k=await r.json();
+let offset=realGold-(+k[k.length-1][4]);
+k=k.map(v=>[v[0],+v[1]+offset,+v[2]+offset,+v[3]+offset,+v[4]+offset]);
+let highs=k.map(v=>v[2]),lows=k.map(v=>v[3]);
+let resistance=Math.max(...highs.slice(-20));
+let support=Math.min(...lows.slice(-20));
+let range=resistance-support;
+let buyEntry=support+range*0.25;
+let buySL=support-range*0.08;
+let buyTP=resistance;
+let sellEntry=resistance-range*0.10;
+let sellSL=resistance+range*0.08;
+let sellTP=support;
+d.innerHTML=
+'--- GOLD TRADE BOX ---<br>'+
+'Gold Price: '+realGold.toFixed(2)+'<br>'+
+'Resistance: '+resistance.toFixed(2)+' | Support: '+support.toFixed(2)+'<br><br>'+
+'🟢 BUY TRADE BOX<br>'+
+'Buy Entry: '+buyEntry.toFixed(2)+'<br>'+
+'Buy Stop Loss: '+buySL.toFixed(2)+'<br>'+
+'Buy Take Profit: '+buyTP.toFixed(2)+'<br>'+
+'Buy Risk:Reward: 1:'+((buyTP-buyEntry)/(buyEntry-buySL)).toFixed(2)+'<br><br>'+
+'🔴 SELL TRADE BOX<br>'+
+'Sell Entry: '+sellEntry.toFixed(2)+'<br>'+
+'Sell Stop Loss: '+sellSL.toFixed(2)+'<br>'+
+'Sell Take Profit: '+sellTP.toFixed(2)+'<br>'+
+'Sell Risk:Reward: 1:'+((sellEntry-sellTP)/(sellSL-sellEntry)).toFixed(2)+'<br>'+
+(Math.abs(realGold-buyEntry)/realGold<0.001?'🔴 PRICE NEAR BUY ENTRY':
+Math.abs(realGold-sellEntry)/realGold<0.001?'🔴 PRICE NEAR SELL ENTRY':'⏳ WAIT: price in middle');
+}catch(e){}
+}
+setInterval(updateGoldOrange,10000);setTimeout(updateGoldOrange,2000);
 </script></body>
 </html>
