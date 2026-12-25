@@ -971,5 +971,12 @@ let support=Math.min(...lows.slice(-20));
 let trend=price>closes[0]?'BULLISH':'BEARISH';
 let mid=(resistance+support)/2;
 let scenario,entry,sl,tp;
-if(price>mid&&price<resistance*0.998){scenario='WAIT: near resistance, buy pullback';entry=support+(resistance-support)*0.25;sl=support*0.998</body>
+if(price>mid&&price<resistance*0.998){scenario='WAIT: near resistance, buy pullback';entry=support+(resistance-support)*0.25;sl=support*0.998<script>
+setInterval(function(){
+let b=document.getElementById('btcBox');
+if(b){
+b.style.cssText='background:#f7931a;color:black;padding:16px;border-radius:12px;font-weight:bold;white-space:pre-line;margin:10px auto;width:92%;max-width:600px;box-sizing:border-box;display:block;position:relative;left:0;';
+}
+},1000);
+</script></body>
 </html>
