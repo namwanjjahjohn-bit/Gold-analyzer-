@@ -9,7 +9,7 @@ body{margin:0;background:#0b0e14;color:white;font-family:Arial;padding:12px}
 .card{background:#151a24;border:1px solid #333;border-radius:14px;padding:14px;margin-top:12px}
 .name{font-size:20px;font-weight:bold}.price{font-size:28px;font-weight:bold;margin:6px 0}
 .small{font-size:14px;line-height:1.6;color:#ddd}.buy{color:#00e676}.sell{color:#ff5252}.wait{color:#ffca28}
-canvas{width:100%;height:190px;background:#0b0e14;border-radius:10px;margin-top:10px}
+canvas{width:100%;height:220px;background:#0b0e14;border-radius:10px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -26,24 +26,33 @@ async function j(u){return await (await fetch(u)).json()}
 async function kl(p,i,l){return await j('https://api.binance.com/api/v3/klines?symbol='+p+'&interval='+i+'&limit='+l)}
 function trend(k){let c=k.map(v=>+v[4]);let a=c.slice(-20).reduce((x,y)=>x+y,0)/20;let b=c.reduce((x,y)=>x+y,0)/50;return c[c.length-1]>a&&a>b}
 function conf(k){let c=k.map(v=>+v[4]);let l=c[c.length-1],p=c[c.length-2];let s=c.slice(-5).reduce((x,y)=>x+y,0)/5;return l>p&&l>s?'UP':l<p&&l<s?'DOWN':'FLAT'}
+function line(x,W,Y,v,color,label,dec){
+if(Y(v)<0||Y(v)>380)return;
+x.strokeStyle=color;x.lineWidth=2;x.setLineDash([10,7]);
+x.beginPath();x.moveTo(0,Y(v));x.lineTo(W,Y(v));x.stroke();x.setLineDash([]);
+x.fillStyle=color;x.font='bold 23px Arial';x.fillText(label+' '+v.toFixed(dec),8,Y(v)-6);
+}
 function draw(id,d){
 let cv=document.getElementById(id);if(!cv)return;
-cv.width=cv.clientWidth*2;cv.height=380;
+cv.width=cv.clientWidth*2;cv.height=440;
 let x=cv.getContext('2d'),W=cv.width,H=cv.height;
-let vals=[d.s,d.r,d.entry,d.sl,d.tp,...d.k.flatMap(v=>[+v[2]*d.ratio,+v[3]*d.ratio])];
-let hi=Math.max(...vals),lo=Math.min(...vals),pad=(hi-lo)*0.08;hi+=pad;lo-=pad;
+let vals=[d.price,d.entry,d.sl,d.tp,...d.k.flatMap(v=>[+v[2]*d.ratio,+v[3]*d.ratio])];
+let hi=Math.max(...vals),lo=Math.min(...vals),pad=(hi-lo)*0.10||1;hi+=pad;lo-=pad;
 let Y=v=>H-(v-lo)/(hi-lo)*H;
-x.fillStyle='rgba(0,230,118,0.25)';x.fillRect(W*0.55,Math.min(Y(d.entry),Y(d.tp)),W*0.43,Math.abs(Y(d.tp)-Y(d.entry)));
-x.fillStyle='rgba(255,82,82,0.30)';x.fillRect(W*0.55,Math.min(Y(d.entry),Y(d.sl)),W*0.43,Math.abs(Y(d.sl)-Y(d.entry)));
-x.font='bold 24px Arial';x.fillStyle='#00e676';x.fillText('TP '+d.tp.toFixed(d.dec),W*0.57,Y(d.tp)-6);
-x.fillStyle='white';x.fillText('ENTRY '+d.entry.toFixed(d.dec),W*0.57,Y(d.entry)-6);
-x.fillStyle='#ff5252';x.fillText('SL '+d.sl.toFixed(d.dec),W*0.57,Y(d.sl)+28);
-let cw=W/d.k.length;
+x.fillStyle='rgba(0,230,118,0.22)';x.fillRect(W*0.58,Math.min(Y(d.entry),Y(d.tp)),W*0.40,Math.abs(Y(d.tp)-Y(d.entry)));
+x.fillStyle='rgba(255,82,82,0.28)';x.fillRect(W*0.58,Math.min(Y(d.entry),Y(d.sl)),W*0.40,Math.abs(Y(d.sl)-Y(d.entry)));
+let cw=(W*0.96)/d.k.length;
 d.k.forEach((v,i)=>{let o=+v[1]*d.ratio,h=+v[2]*d.ratio,l=+v[3]*d.ratio,c=+v[4]*d.ratio;
+if(i==d.k.length-1){c=d.price;h=Math.max(h,c);l=Math.min(l,c)}
 x.strokeStyle=c>=o?'#00e676':'#ff5252';x.fillStyle=x.strokeStyle;x.lineWidth=2;
 x.beginPath();x.moveTo(i*cw+cw/2,Y(h));x.lineTo(i*cw+cw/2,Y(l));x.stroke();
 x.fillRect(i*cw+2,Math.min(Y(o),Y(c)),cw-4,Math.max(3,Math.abs(Y(c)-Y(o))))});
-x.strokeStyle='yellow';x.setLineDash([8,8]);x.beginPath();x.moveTo(0,Y(d.entry));x.lineTo(W,Y(d.entry));x.stroke();
+line(x,W,Y,d.r,'#b388ff','RES',d.dec);
+line(x,W,Y,d.s,'#40c4ff','SUP',d.dec);
+line(x,W,Y,d.tp,'#00e676','TP',d.dec);
+line(x,W,Y,d.sl,'#ff5252','SL',d.dec);
+line(x,W,Y,d.entry,'yellow','ENTRY',d.dec);
+line(x,W,Y,d.price,'white','PRICE',d.dec);
 }
 async function check(){
 let html='',best='⏳ WAIT - NO TRADE NOW',bg='black';charts={};
@@ -64,14 +73,16 @@ if(frozen){signal='⛔ MARKET CLOSED / FROZEN';cls='sell'}
 else if(bull&&Math.abs(price-buy)/price<0.0015&&c1=='UP'){signal='🟢 BUY NOW';cls='buy';best='🟢 '+a.name+' BUY NOW '+price.toFixed(a.dec);bg='green'}
 else if(!bull&&Math.abs(price-sell)/price<0.0015&&c1=='DOWN'){signal='🔴 SELL NOW';cls='sell';best='🔴 '+a.name+' SELL NOW '+price.toFixed(a.dec);bg='#7a0000'}
 let rr=Math.abs(tp-entry)/Math.abs(entry-sl);
-charts[a.name]={k:k15.slice(-35),ratio,s,r,entry,sl,tp,dec:a.dec};
+charts[a.name]={k:k15.slice(-35),ratio,price,s,r,entry,sl,tp,dec:a.dec};
 html+='<div class="card"><div class="name">'+a.name+' 1H '+(bull?'🟢 BULLISH':'🔴 BEARISH')+'</div><div class="price">'+price.toFixed(a.dec)+'</div><div class="'+cls+'" style="font-size:20px;font-weight:bold">'+signal+(bull?' 🟢 BUY BOX':' 🔴 SELL BOX')+'</div><canvas id="ch_'+a.name+'"></canvas><div class="small">1m: '+(c1=='UP'?'🟢 UP':c1=='DOWN'?'🔴 DOWN':'⚪ FLAT')+'<br>Entry: '+entry.toFixed(a.dec)+'<br>SL: '+sl.toFixed(a.dec)+' | TP: '+tp.toFixed(a.dec)+'<br>RR 1:'+rr.toFixed(2)+'<br>Support: '+s.toFixed(a.dec)+' | Resistance: '+r.toFixed(a.dec)+'</div></div>';
 }catch(e){html+='<div class="card">'+a.name+' ERROR</div>'}}
+let y=window.scrollY;
 document.getElementById('cards').innerHTML=html;
 Object.keys(charts).forEach(n=>draw('ch_'+n,charts[n]));
-let b=document.getElementById('banner');b.innerHTML=best+'<br><span style="font-size:13px">'+new Date().toLocaleTimeString()+'</span>';b.style.background=bg;
+window.scrollTo(0,y);
+let b=document.getElementById('banner');b.innerHTML=best+'<br><span style="font-size:13px">LIVE '+new Date().toLocaleTimeString()+'</span>';b.style.background=bg;
 }
-check();setInterval(check,5000); 
+check();setInterval(check,2000);
 </script>
 </body>
 </html>
