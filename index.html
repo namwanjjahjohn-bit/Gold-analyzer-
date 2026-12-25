@@ -1468,5 +1468,43 @@ d.innerHTML=
 }catch(e){}
 }
 setInterval(updateSellBox,10000);setTimeout(updateSellBox,4000);
+</script><script>
+setInterval(function(){
+let d=document.getElementById('btcSellFixed');
+if(!d){
+d=document.createElement('div');
+d.id='btcSellFixed';
+d.style.cssText='position:fixed;left:10px;bottom:70px;z-index:9998;background:orange;color:black;font-weight:bold;padding:12px;border-radius:12px;border:3px solid black;font-size:14px;text-align:left;max-width:240px;';
+d.innerText='BTC SELL BOX loading...';
+document.body.appendChild(d);
+}
+},1000);
+
+async function updateSellFixed(){
+let d=document.getElementById('btcSellFixed');
+if(!d)return;
+try{
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&limit=50');
+let k=await r.json();
+let highs=k.map(v=>+v[2]),lows=k.map(v=>+v[3]),closes=k.map(v=>+v[4]);
+let price=closes[closes.length-1];
+let sma=closes.slice(-20).reduce((a,b)=>a+b,0)/20;
+let resistance=Math.max(...highs.slice(-20));
+let support=Math.min(...lows.slice(-20));
+let range=resistance-support;
+let entry=resistance-range*0.10;
+let sl=resistance+range*0.08;
+let tp=support;
+d.innerHTML=
+'BTC SELL BOX<br>'+
+'Entry: '+Math.round(entry)+'<br>'+
+'SL: '+Math.round(sl)+'<br>'+
+'TP: '+Math.round(tp)+'<br>'+
+'RR: 1:'+((entry-tp)/(sl-entry)).toFixed(2)+'<br>'+
+(price>sma?'⚠️ AGAINST BULLISH TREND':'✅ WITH BEARISH TREND')+'<br>'+
+(Math.abs(price-entry)/price<0.003?'🔴 NEAR SELL ENTRY':'⏳ WAIT');
+}catch(e){}
+}
+setInterval(updateSellFixed,10000);setTimeout(updateSellFixed,2000);
 </script></body>
 </html>
