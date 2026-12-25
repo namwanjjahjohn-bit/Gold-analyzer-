@@ -1755,5 +1755,81 @@ d.innerHTML=
 }catch(e){}
 }
 setTimeout(function(){updateGoldOrange();updateSellFixed();},2500);
+</script><script>
+setInterval(function(){
+let o=document.getElementById('goldOrangeBox');
+if(o)o.style.display='none';
+let s=document.getElementById('btcSellFixed');
+if(s)s.style.display='none';
+let p=document.getElementById('entryPanel');
+if(p)p.style.display='none';
+if(!document.getElementById('goldBoxFinal')){
+let b=document.getElementById('aiBox');
+if(b){
+let d=document.createElement('div');
+d.id='goldBoxFinal';
+d.style.cssText='background:orange;color:black;font-weight:bold;padding:15px;border-radius:15px;width:85%;max-width:560px;margin:10px auto;text-align:left;line-height:1.5;';
+d.innerText='GOLD TRADE BOX loading...';
+b.parentNode.insertBefore(d,b.nextSibling);
+}
+}
+if(!document.getElementById('btcSellFinal')){
+let d=document.createElement('div');
+d.id='btcSellFinal';
+d.style.cssText='position:fixed;left:10px;bottom:70px;z-index:9998;background:orange;color:black;font-weight:bold;padding:12px;border-radius:12px;border:3px solid black;font-size:14px;text-align:left;max-width:240px;';
+d.innerText='BTC SELL BOX loading...';
+document.body.appendChild(d);
+}
+},500);
+
+async function trendFinal(symbol){
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval=1h&limit=50');
+let k=await r.json();
+let c=k.map(v=>+v[4]);
+let sma20=c.slice(-20).reduce((a,b)=>a+b,0)/20;
+let sma50=c.reduce((a,b)=>a+b,0)/50;
+return c[c.length-1]>sma20&&sma20>sma50;
+}
+
+async function updateFinalBoxes(){
+try{
+let goldBull=await trendFinal('PAXGUSDT');
+let g=await (await fetch('https://api.gold-api.com/price/XAU')).json();
+let realGold=Number(g.price);
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=15m&limit=50');
+let k=await r.json();
+let offset=realGold-(+k[k.length-1][4]);
+k=k.map(v=>[v[0],+v[1]+offset,+v[2]+offset,+v[3]+offset,+v[4]+offset]);
+let highs=k.map(v=>v[2]),lows=k.map(v=>v[3]);
+let resistance=Math.max(...highs.slice(-20));
+let support=Math.min(...lows.slice(-20));
+let range=resistance-support;
+let buyEntry=support+range*0.25,buySL=support-range*0.08,buyTP=resistance;
+let sellEntry=resistance-range*0.10,sellSL=resistance+range*0.08,sellTP=support;
+let d=document.getElementById('goldBoxFinal');
+if(d)d.innerHTML=
+'--- GOLD TRADE BOX ---<br>'+
+'Gold Price: '+realGold.toFixed(2)+'<br>'+
+'Trend 1H: '+(goldBull?'🟢 BULLISH':'🔴 BEARISH')+'<br>'+
+'Resistance: '+resistance.toFixed(2)+' | Support: '+support.toFixed(2)+'<br><br>'+
+'🟢 BUY TRADE BOX<br>Buy Entry: '+buyEntry.toFixed(2)+'<br>Buy Stop Loss: '+buySL.toFixed(2)+'<br>Buy Take Profit: '+buyTP.toFixed(2)+'<br>Buy Risk:Reward: 1:'+((buyTP-buyEntry)/(buyEntry-buySL)).toFixed(2)+'<br>'+(goldBull?'✅ WITH TREND':'⚠️ AGAINST BEARISH TREND')+'<br><br>'+
+'🔴 SELL TRADE BOX<br>Sell Entry: '+sellEntry.toFixed(2)+'<br>Sell Stop Loss: '+sellSL.toFixed(2)+'<br>Sell Take Profit: '+sellTP.toFixed(2)+'<br>Sell Risk:Reward: 1:'+((sellEntry-sellTP)/(sellSL-sellEntry)).toFixed(2)+'<br>'+(goldBull?'⚠️ AGAINST BULLISH TREND':'✅ WITH TREND')+'<br>'+
+(Math.abs(realGold-buyEntry)/realGold<0.001?'🔴 PRICE NEAR BUY ENTRY':Math.abs(realGold-sellEntry)/realGold<0.001?'🔴 PRICE NEAR SELL ENTRY':'⏳ WAIT: price in middle');
+
+let btcBull=await trendFinal('BTCUSDT');
+let rb=await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&limit=50');
+let kb=await rb.json();
+let hb=kb.map(v=>+v[2]),lb=kb.map(v=>+v[3]),cb=kb.map(v=>+v[4]);
+let priceB=cb[cb.length-1];
+let resB=Math.max(...hb.slice(-20)),supB=Math.min(...lb.slice(-20)),rangeB=resB-supB;
+let entryB=resB-rangeB*0.10,slB=resB+rangeB*0.08,tpB=supB;
+let s=document.getElementById('btcSellFinal');
+if(s)s.innerHTML=
+'BTC SELL BOX<br>Entry: '+Math.round(entryB)+'<br>SL: '+Math.round(slB)+'<br>TP: '+Math.round(tpB)+'<br>RR: 1:'+((entryB-tpB)/(slB-entryB)).toFixed(2)+'<br>'+
+(btcBull?'⚠️ AGAINST BULLISH 1H TREND':'✅ WITH BEARISH 1H TREND')+'<br>'+
+(Math.abs(priceB-entryB)/priceB<0.003?'🔴 NEAR SELL ENTRY':'⏳ WAIT');
+}catch(e){}
+}
+setInterval(updateFinalBoxes,10000);setTimeout(updateFinalBoxes,2000);
 </script></body>
 </html>
