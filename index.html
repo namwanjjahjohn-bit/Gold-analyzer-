@@ -2256,7 +2256,6 @@ let d=document.createElement('div');d.id='signalNow5';
 d.style.cssText='position:fixed;top:65px;left:50%;transform:translateX(-50%);z-index:99999;background:black;color:white;font-weight:bold;padding:12px 18px;border-radius:12px;border:3px solid orange;font-size:16px;text-align:center;width:88%;max-width:520px;line-height:1.4;';
 d.innerText='⏳ LOADING...';document.body.appendChild(d);
 let lastB=null,lastG=null,timeB=Date.now(),timeG=Date.now();
-
 async function trend5(s){
 let k=await (await fetch('https://api.binance.com/api/v3/klines?symbol='+s+'&interval=1h&limit=50')).json();
 let c=k.map(v=>+v[4]);let a=c.slice(-20).reduce((x,y)=>x+y,0)/20;let b=c.reduce((x,y)=>x+y,0)/50;
@@ -2275,5 +2274,31 @@ let bp=Number(tb.price);
 let g=await (await fetch('https://api.gold-api.com/price/XAU')).json();
 let gp=Number(g.price);
 if(bp!==lastB){lastB=bp;timeB=Date.now();}
-if(gp!==lastG){lastG=gp;timeG</script></body>
+if(gp!==lastG){lastG=gp;timeG=Date.now();}
+let bFrozen=Date.now()-timeB>90000;
+let gFrozen=Date.now()-timeG>90000;
+let bBull=await trend5('BTCUSDT'),b1=await conf5('BTCUSDT');
+let kb=await (await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&limit=50')).json();
+let rB=Math.max(...kb.slice(-20).map(v=>+v[2])),sB=Math.min(...kb.slice(-20).map(v=>+v[3]));
+let buyB=sB+(rB-sB)*0.25,sellB=rB-(rB-sB)*0.10;
+let bLine=bFrozen?'⛔ BTC MARKET CLOSED/FROZEN '+Math.round(bp):'⏳ BTC WAIT '+Math.round(bp)+' | 1m '+(b1.up?'🟢 UP':b1.down?'🔴 DOWN':'⚪ FLAT');
+if(!bFrozen&&bBull&&Math.abs(bp-buyB)/bp<0.0015)bLine=b1.up?'🟢 BTC BUY NOW '+Math.round(bp)+' | 1m UP':'⏳ BTC BUY ZONE, 1m NOT CONFIRMING';
+if(!bFrozen&&!bBull&&Math.abs(bp-sellB)/bp<0.0015)bLine=b1.down?'🔴 BTC SELL NOW '+Math.round(bp)+' | 1m DOWN':'⏳ BTC SELL ZONE, 1m NOT CONFIRMING';
+let gBull=await trend5('PAXGUSDT'),g1=await conf5('PAXGUSDT');
+let kg=await (await fetch('https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=15m&limit=50')).json();
+let off=gp-(+kg[kg.length-1][4]);
+kg=kg.map(v=>[v[0],+v[1]+off,+v[2]+off,+v[3]+off,+v[4]+off]);
+let rG=Math.max(...kg.slice(-20).map(v=>v[2])),sG=Math.min(...kg.slice(-20).map(v=>v[3]));
+let buyG=sG+(rG-sG)*0.25,sellG=rG-(rG-sG)*0.10;
+let gLine=gFrozen?'⛔ GOLD MARKET CLOSED/FROZEN '+gp.toFixed(2):'⏳ GOLD WAIT '+gp.toFixed(2)+' | 1m '+(g1.up?'🟢 UP':g1.down?'🔴 DOWN':'⚪ FLAT');
+if(!gFrozen&&gBull&&Math.abs(gp-buyG)/gp<0.001)gLine=g1.up?'🟢 GOLD BUY NOW '+gp.toFixed(2)+' | 1m UP':'⏳ GOLD BUY ZONE, 1m NOT CONFIRMING';
+if(!gFrozen&&!gBull&&Math.abs(gp-sellG)/gp<0.001)gLine=g1.down?'🔴 GOLD SELL NOW '+gp.toFixed(2)+' | 1m DOWN':'⏳ GOLD SELL ZONE, 1m NOT CONFIRMING';
+d.innerHTML=bLine+'<br>'+gLine+'<br><span style="font-size:13px">'+new Date().toLocaleTimeString()+'</span>';
+d.style.background=(bLine.includes('NOW')||gLine.includes('NOW'))?'green':(bFrozen||gFrozen)?'#7a0000':'black';
+}catch(e){d.innerText='SIGNAL ERROR';}
+}
+check5();setInterval(check5,5000);
+})();
+</script>
+</body>
 </html>
