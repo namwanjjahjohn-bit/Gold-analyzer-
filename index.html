@@ -1615,5 +1615,12 @@ d.innerHTML='📋 ENTRY BOXES<br>'+fmt('GOLD',gold,2)+fmt('BTC',btc,0)+'⏳ Only
 }catch(e){}
 }
 setInterval(updateEntryPanel,10000);setTimeout(updateEntryPanel,2000);
+</script><script>
+setInterval(function(){
+let p=document.getElementById('entryPanel');
+if(p)p.style.display='none';
+let s=document.getElementById('btcSellFixed');
+if(s)s.style.display='block';
+},300);
 </script></body>
 </html>
