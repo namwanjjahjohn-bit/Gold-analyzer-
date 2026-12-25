@@ -1564,5 +1564,56 @@ d.innerHTML=
 (Math.abs(price-entry)/price<0.003?'🔴 NEAR SELL ENTRY':'⏳ WAIT');
 }catch(e){}
 }
+</script><script>
+setInterval(function(){
+let old=document.getElementById('btcSellFixed');
+if(old)old.style.display='none';
+let d=document.getElementById('entryPanel');
+if(!d){
+d=document.createElement('div');
+d.id='entryPanel';
+d.style.cssText='position:fixed;left:8px;bottom:70px;z-index:9998;background:black;color:white;font-weight:bold;padding:10px;border-radius:12px;border:2px solid gold;font-size:13px;text-align:left;line-height:1.35;max-height:55vh;overflow:auto;';
+d.innerText='ENTRY BOXES loading...';
+document.body.appendChild(d);
+}
+},1000);
+
+async function boxData(symbol,isGold){
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval=15m&limit=50');
+let k=await r.json();
+let offset=0;
+if(isGold){
+let g=await (await fetch('https://api.gold-api.com/price/XAU')).json();
+offset=Number(g.price)-(+k[k.length-1][4]);
+}
+k=k.map(v=>[v[0],+v[1]+offset,+v[2]+offset,+v[3]+offset,+v[4]+offset]);
+let highs=k.map(v=>v[2]),lows=k.map(v=>v[3]),closes=k.map(v=>v[4]);
+let price=closes[closes.length-1];
+let resistance=Math.max(...highs.slice(-20));
+let support=Math.min(...lows.slice(-20));
+let range=resistance-support;
+return {price:price,resistance:resistance,support:support,range:range,
+buyEntry:support+range*0.25,buySL:support-range*0.08,buyTP:resistance,
+sellEntry:resistance-range*0.10,sellSL:resistance+range*0.08,sellTP:support};
+}
+function fmt(name,d,dec){
+let buyRR=((d.buyTP-d.buyEntry)/(d.buyEntry-d.buySL)).toFixed(2);
+let sellRR=((d.sellEntry-d.sellTP)/(d.sellSL-d.sellEntry)).toFixed(2);
+let nearBuy=Math.abs(d.price-d.buyEntry)/d.price<0.003;
+let nearSell=Math.abs(d.price-d.sellEntry)/d.price<0.003;
+return '<span style="color:gold">'+name+' '+d.price.toFixed(dec)+'</span><br>'+
+'🟢 BUY Entry '+d.buyEntry.toFixed(dec)+' SL '+d.buySL.toFixed(dec)+' TP '+d.buyTP.toFixed(dec)+' RR 1:'+buyRR+(nearBuy?' 🔴 NEAR':'')+'<br>'+
+'🔴 SELL Entry '+d.sellEntry.toFixed(dec)+' SL '+d.sellSL.toFixed(dec)+' TP '+d.sellTP.toFixed(dec)+' RR 1:'+sellRR+(nearSell?' 🔴 NEAR':'')+'<br>';
+}
+async function updateEntryPanel(){
+let d=document.getElementById('entryPanel');
+if(!d)return;
+try{
+let gold=await boxData('PAXGUSDT',true);
+let btc=await boxData('BTCUSDT',false);
+d.innerHTML='📋 ENTRY BOXES<br>'+fmt('GOLD',gold,2)+fmt('BTC',btc,0)+'⏳ Only enter when NEAR + candle confirmation';
+}catch(e){}
+}
+setInterval(updateEntryPanel,10000);setTimeout(updateEntryPanel,2000);
 </script></body>
 </html>
