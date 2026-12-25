@@ -2177,5 +2177,75 @@ void CheckSymbol(string sym){
 void OnTick(){
  CheckSymbol("XAUUSD");
  CheckSymbol("BTCUSD");
-}</body>
+}<style>
+#signalNow3{display:none!important;}
+</style>
+<script>
+(function(){
+navigator.vibrate=function(){return false;};
+let old=document.getElementById('signalNow3');
+if(old)old.remove();
+let d=document.createElement('div');
+d.id='signalNow4';
+d.style.cssText='position:fixed;top:65px;left:50%;transform:translateX(-50%);z-index:99999;background:black;color:white;font-weight:bold;padding:12px 18px;border-radius:12px;border:3px solid orange;font-size:16px;text-align:center;width:88%;max-width:520px;line-height:1.4;';
+d.innerText='⏳ SIGNAL + 1M LOADING...';
+document.body.appendChild(d);
+
+async function trend4(symbol){
+let k=await (await fetch('https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval=1h&limit=50')).json();
+let c=k.map(v=>+v[4]);
+let sma20=c.slice(-20).reduce((a,b)=>a+b,0)/20;
+let sma50=c.reduce((a,b)=>a+b,0)/50;
+return c[c.length-1]>sma20&&sma20>sma50;
+}
+async function confirm1m(symbol){
+let k=await (await fetch('https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval=1m&limit=10')).json();
+let c=k.map(v=>+v[4]);
+let last=c[c.length-1],prev=c[c.length-2];
+let sma5=c.slice(-5).reduce((a,b)=>a+b,0)/5;
+return {up:last>prev&&last>sma5,down:last<prev&&last<sma5};
+}
+
+async function check4(){
+try{
+let btcBull=await trend4('BTCUSDT');
+let btc1m=await confirm1m('BTCUSDT');
+let tb=await (await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT')).json();
+let btcPrice=Number(tb.price);
+let kb=await (await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&limit=50')).json();
+let resB=Math.max(...kb.slice(-20).map(v=>+v[2]));
+let supB=Math.min(...kb.slice(-20).map(v=>+v[3]));
+let rangeB=resB-supB;
+let btcBuy=supB+rangeB*0.25,btcSell=resB-rangeB*0.10;
+let btcLine='⏳ BTC WAIT '+Math.round(btcPrice)+' | 1m '+(btc1m.up?'🟢 UP':btc1m.down?'🔴 DOWN':'⚪ FLAT');
+if(btcBull&&Math.abs(btcPrice-btcBuy)/btcPrice<0.0015)
+btcLine=btc1m.up?'🟢 BTC BUY NOW '+Math.round(btcPrice)+' | 1m UP':'⏳ BTC BUY ZONE, 1m NOT CONFIRMING';
+if(!btcBull&&Math.abs(btcPrice-btcSell)/btcPrice<0.0015)
+btcLine=btc1m.down?'🔴 BTC SELL NOW '+Math.round(btcPrice)+' | 1m DOWN':'⏳ BTC SELL ZONE, 1m NOT CONFIRMING';
+
+let goldBull=await trend4('PAXGUSDT');
+let gold1m=await confirm1m('PAXGUSDT');
+let g=await (await fetch('https://api.gold-api.com/price/XAU')).json();
+let goldPrice=Number(g.price);
+let kg=await (await fetch('https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=15m&limit=50')).json();
+let offset=goldPrice-(+kg[kg.length-1][4]);
+kg=kg.map(v=>[v[0],+v[1]+offset,+v[2]+offset,+v[3]+offset,+v[4]+offset]);
+let resG=Math.max(...kg.slice(-20).map(v=>v[2]));
+let supG=Math.min(...kg.slice(-20).map(v=>v[3]));
+let rangeG=resG-supG;
+let goldBuy=supG+rangeG*0.25,goldSell=resG-rangeG*0.10;
+let goldLine='⏳ GOLD WAIT '+goldPrice.toFixed(2)+' | 1m '+(gold1m.up?'🟢 UP':gold1m.down?'🔴 DOWN':'⚪ FLAT');
+if(goldBull&&Math.abs(goldPrice-goldBuy)/goldPrice<0.001)
+goldLine=gold1m.up?'🟢 GOLD BUY NOW '+goldPrice.toFixed(2)+' | 1m UP':'⏳ GOLD BUY ZONE, 1m NOT CONFIRMING';
+if(!goldBull&&Math.abs(goldPrice-goldSell)/goldPrice<0.001)
+goldLine=gold1m.down?'🔴 GOLD SELL NOW '+goldPrice.toFixed(2)+' | 1m DOWN':'⏳ GOLD SELL ZONE, 1m NOT CONFIRMING';
+
+d.innerHTML=btcLine+'<br>'+goldLine+'<br><span style="font-size:13px">'+new Date().toLocaleTimeString()+'</span>';
+d.style.background=(btcLine.includes('NOW')||goldLine.includes('NOW'))?'green':'black';
+}catch(e){d.innerText='SIGNAL ERROR';}
+}
+check4();
+setInterval(check4,5000);
+})();
+</script></body>
 </html>
