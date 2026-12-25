@@ -1277,5 +1277,104 @@ line(support,'lime','SUPPORT');
 }catch(e){}
 }
 setInterval(drawBtcSync,10000);setTimeout(drawBtcSync,5000);
+</script><button id="alertBtn" onclick="enableAlerts()" style="position:fixed;bottom:15px;right:15px;z-index:9999;background:gold;color:black;font-weight:bold;padding:12px;border-radius:25px;border:none;">🔔 ENABLE ALERTS</button>
+<script>
+let alertsOn=false,lastAlert=0;
+function enableAlerts(){
+alertsOn=true;
+document.getElementById('alertBtn').innerText='🔔 ALERTS ON';
+beep();alert('Alerts enabled. Keep this page open.');
+}
+function beep(){
+try{
+let a=new (window.AudioContext||window.webkitAudioContext)();
+[0,300,600].forEach(function(t){
+let o=a.createOscillator(),g=a.createGain();
+o.connect(g);g.connect(a.destination);
+o.frequency.value=880;o.start(a.currentTime+t/1000);
+o.stop(a.currentTime+t/1000+0.25);
+});
+if(navigator.vibrate)navigator.vibrate([300,200,300]);
+}catch(e){}
+}
+function checkAlert(price,buy,sell,name){
+if(!alertsOn||Date.now()-lastAlert<300000)return;
+if(Math.abs(price-buy)/price<0.0005||Math.abs(price-sell)/price<0.0005){
+lastAlert=Date.now();beep();
+alert(name+' price touching entry line: '+price.toFixed(2));
+}
+}
+
+setTimeout(function(){
+['goldChartSync','btcChartSync'].forEach(function(id){
+let o=document.getElementById(id);if(o)o.style.display='none';
+});
+function make(id,afterId,color){
+let c=document.createElement('canvas');
+c.id=id;c.width=700;c.height=500;
+c.style.cssText='width:92%;max-width:600px;display:block;margin:10px auto;background:#111;border-radius:12px;border:2px solid '+color+';';
+let b=document.getElementById(afterId);
+if(b)b.parentNode.insertBefore(c,b.nextSibling);
+}
+make('goldChartV2','aiBox','gold');
+make('btcChartV2','btcBox','orange');
+},3600);
+
+async function drawV2(id,symbol,title,color,isGold){
+let c=document.getElementById(id);if(!c)return;
+let x=c.getContext('2d');
+try{
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval=15m&limit=50');
+let k=await r.json();
+let offset=0;
+if(isGold){
+let g=await (await fetch('https://api.gold-api.com/price/XAU')).json();
+offset=Number(g.price)-(+k[k.length-1][4]);
+}
+k=k.map(v=>[v[0],+v[1]+offset,+v[2]+offset,+v[3]+offset,+v[4]+offset]);
+let highs=k.map(v=>v[2]),lows=k.map(v=>v[3]);
+let price=k[k.length-1][4];
+let resistance=Math.max(...highs.slice(-20));
+let support=Math.min(...lows.slice(-20));
+let range=resistance-support;
+let sellEntry=resistance-range*0.10;
+let buyEntry=support+range*0.25;
+let sellMode=price>(resistance+support)/2;
+let tp=sellMode?support:resistance;
+let sl=sellMode?resistance+range*0.15:support-range*0.15;
+let max=Math.max(...highs,sl,tp),min=Math.min(...lows,sl,tp);
+let Y=p=>460-((p-min)/(max-min))*400;
+x.fillStyle='#111';x.fillRect(0,0,700,500);
+x.fillStyle=color;x.font='bold 22px Arial';
+x.fillText(title+' 15m '+price.toFixed(2)+'  '+(sellMode?'SELL SETUP':'BUY SETUP'),10,28);
+k.forEach(function(v,i){
+let o=v[1],h=v[2],l=v[3],cl=v[4];
+x.strokeStyle=cl>=o?'#00ff88':'#ff4444';x.fillStyle=x.strokeStyle;
+let px=20+i*13;
+x.beginPath();x.moveTo(px+4,Y(h));x.lineTo(px+4,Y(l));x.stroke();
+x.fillRect(px,Y(Math.max(o,cl)),8,Math.max(2,Math.abs(Y(o)-Y(cl))));
+});
+function line(p,col,label,dashed,right){
+x.strokeStyle=col;x.lineWidth=3;
+x.setLineDash(dashed?[12,8]:[]);
+x.beginPath();x.moveTo(0,Y(p));x.lineTo(700,Y(p));x.stroke();
+x.setLineDash([]);
+x.fillStyle=col;x.font='bold 19px Arial';
+x.fillText(label+' '+p.toFixed(2),right?400:10,Y(p)+(right?24:-7));
+}
+line(resistance,'red','RESISTANCE',false,true);
+line(sellEntry,'orange','SELL ENTRY',false,false);
+line(buyEntry,'cyan','BUY ENTRY',false,false);
+line(support,'lime','SUPPORT',false,true);
+line(tp,'magenta','TP',true,false);
+line(sl,'pink','SL',true,false);
+checkAlert(price,buyEntry,sellEntry,title);
+}catch(e){}
+}
+function drawAllV2(){
+drawV2('goldChartV2','PAXGUSDT','GOLD','gold',true);
+drawV2('btcChartV2','BTCUSDT','BTC','orange',false);
+}
+setInterval(drawAllV2,10000);setTimeout(drawAllV2,5000);
 </script></body>
 </html>
