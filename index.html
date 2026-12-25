@@ -1077,5 +1077,50 @@ line(support,'lime','SUPPORT');
 }catch(e){}
 }
 setInterval(drawGold,15000);setTimeout(drawGold,3200);
+</script><script>
+async function drawBoth(id,symbol,title){
+let c=document.getElementById(id);
+if(!c)return;
+let x=c.getContext('2d');
+try{
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval=15m&limit=50');
+let k=await r.json();
+let highs=k.map(v=>+v[2]),lows=k.map(v=>+v[3]),closes=k.map(v=>+v[4]);
+let price=closes[closes.length-1];
+let resistance=Math.max(...highs.slice(-20));
+let support=Math.min(...lows.slice(-20));
+let range=resistance-support;
+let sellEntry=resistance-range*0.10;
+let buyEntry=support+range*0.25;
+let max=Math.max(...highs),min=Math.min(...lows);
+let Y=p=>380-((p-min)/(max-min))*340;
+x.clearRect(0,0,700,400);
+x.fillStyle='white';x.font='bold 22px Arial';
+x.fillText(title+' 15m  '+price.toFixed(2),10,28);
+k.forEach(function(v,i){
+let o=+v[1],h=+v[2],l=+v[3],cl=+v[4];
+x.strokeStyle=cl>=o?'#00ff88':'#ff4444';
+x.fillStyle=x.strokeStyle;
+let px=20+i*13;
+x.beginPath();x.moveTo(px+4,Y(h));x.lineTo(px+4,Y(l));x.stroke();
+x.fillRect(px,Y(Math.max(o,cl)),8,Math.max(2,Math.abs(Y(o)-Y(cl))));
+});
+function line(p,color,label){
+x.strokeStyle=color;x.lineWidth=3;
+x.beginPath();x.moveTo(0,Y(p));x.lineTo(700,Y(p));x.stroke();
+x.fillStyle=color;x.font='bold 19px Arial';
+x.fillText(label+' '+p.toFixed(2),10,Y(p)-7);
+}
+line(resistance,'red','RESISTANCE');
+line(sellEntry,'orange','SELL ENTRY');
+line(buyEntry,'cyan','BUY ENTRY');
+line(support,'lime','SUPPORT');
+}catch(e){}
+}
+function drawAll(){
+drawBoth('goldChart','PAXGUSDT','GOLD');
+drawBoth('btcChart','BTCUSDT','BTC');
+}
+setInterval(drawAll,5000);setTimeout(drawAll,4000);
 </script></body>
 </html>
