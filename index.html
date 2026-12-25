@@ -2127,5 +2127,55 @@ d.innerHTML='🤖 PAPER BOT BTC<br>'+
 botCheck();
 setInterval(botCheck,10000);
 })();
-</script></body>
+</script>#property strict
+input double Lot=0.01;
+input int Magic=12345;
+#include <Trade/Trade.mqh>
+CTrade trade;
+
+double SMA(string sym,ENUM_TIMEFRAMES tf,int period){
+ double buf[];
+ if(CopyBuffer(iMA(sym,tf,period,0,MODE_SMA,PRICE_CLOSE),0,0,1,buf)<1) return 0;
+ return buf[0];
+}
+
+void CheckSymbol(string sym){
+ if(!SymbolSelect(sym,true)) return;
+ for(int i=0;i<PositionsTotal();i++){
+  ulong ticket=PositionGetTicket(i);
+  if(PositionGetString(POSITION_SYMBOL)==sym && PositionGetInteger(POSITION_MAGIC)==Magic) return;
+ }
+ double price=SymbolInfoDouble(sym,SYMBOL_BID);
+ double sma20=SMA(sym,PERIOD_H1,20);
+ double sma50=SMA(sym,PERIOD_H1,50);
+ bool bull=price>sma20 && sma20>sma50;
+
+ double highs[],lows[];
+ CopyHigh(sym,PERIOD_M15,0,20,highs);
+ CopyLow(sym,PERIOD_M15,0,20,lows);
+ double res=highs[ArrayMaximum(highs)];
+ double sup=lows[ArrayMinimum(lows)];
+ double range=res-sup;
+ if(range<=0) return;
+
+ double buyEntry=sup+range*0.25;
+ double sellEntry=res-range*0.10;
+ trade.SetExpertMagicNumber(Magic);
+
+ if(bull && MathAbs(price-buyEntry)/price<0.0015){
+  double sl=sup-range*0.08;
+  double tp=res;
+  trade.Buy(Lot,sym,0,sl,tp,"GOLDNEX BUY");
+ }
+ if(!bull && MathAbs(price-sellEntry)/price<0.0015){
+  double sl=res+range*0.08;
+  double tp=sup;
+  trade.Sell(Lot,sym,0,sl,tp,"GOLDNEX SELL");
+ }
+}
+
+void OnTick(){
+ CheckSymbol("XAUUSD");
+ CheckSymbol("BTCUSD");
+}</body>
 </html>
