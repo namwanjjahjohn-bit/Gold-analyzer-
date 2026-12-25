@@ -2066,5 +2066,66 @@ setInterval(check3,5000);
 })();
 </script><script>
 navigator.vibrate=function(){return false;};
+</script><script>
+(function(){
+let d=document.createElement('div');
+d.id='paperBot';
+d.style.cssText='position:fixed;right:10px;bottom:70px;z-index:9999;background:black;color:white;font-weight:bold;padding:12px;border-radius:12px;border:3px solid orange;font-size:13px;text-align:left;max-width:260px;line-height:1.4;';
+d.innerText='🤖 PAPER BOT loading...';
+document.body.appendChild(d);
+
+let trades=JSON.parse(localStorage.getItem('paperTrades')||'[]');
+let open=JSON.parse(localStorage.getItem('paperOpen')||'null');
+
+async function botCheck(){
+try{
+let tb=await (await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT')).json();
+let price=Number(tb.price);
+let kb=await (await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&limit=50')).json();
+let res=Math.max(...kb.slice(-20).map(v=>+v[2]));
+let sup=Math.min(...kb.slice(-20).map(v=>+v[3]));
+let range=res-sup;
+let buyEntry=sup+range*0.25, sellEntry=res-range*0.10;
+
+let k1=await (await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=50')).json();
+let c=k1.map(v=>+v[4]);
+let sma20=c.slice(-20).reduce((a,b)=>a+b,0)/20;
+let sma50=c.reduce((a,b)=>a+b,0)/50;
+let bull=price>sma20&&sma20>sma50;
+
+if(!open){
+if(bull&&Math.abs(price-buyEntry)/price<0.0015){
+open={side:'BUY',entry:price,sl:sup-range*0.08,tp:res,time:new Date().toLocaleTimeString()};
+}
+if(!bull&&Math.abs(price-sellEntry)/price<0.0015){
+open={side:'SELL',entry:price,sl:res+range*0.08,tp:sup,time:new Date().toLocaleTimeString()};
+}
+if(open)localStorage.setItem('paperOpen',JSON.stringify(open));
+}else{
+let result=null;
+if(open.side=='BUY'&&price>=open.tp)result='WIN';
+if(open.side=='BUY'&&price<=open.sl)result='LOSS';
+if(open.side=='SELL'&&price<=open.tp)result='WIN';
+if(open.side=='SELL'&&price>=open.sl)result='LOSS';
+if(result){
+trades.push({...open,result,close:price});
+localStorage.setItem('paperTrades',JSON.stringify(trades));
+open=null;
+localStorage.removeItem('paperOpen');
+}
+}
+
+let wins=trades.filter(t=>t.result=='WIN').length;
+let losses=trades.filter(t=>t.result=='LOSS').length;
+d.innerHTML='🤖 PAPER BOT BTC<br>'+
+'Price: '+Math.round(price)+'<br>'+
+(open?('OPEN '+open.side+' '+Math.round(open.entry)+'<br>SL '+Math.round(open.sl)+' TP '+Math.round(open.tp)+'<br>Opened '+open.time):'⏳ No open trade, waiting signal')+'<br>'+
+'Wins: '+wins+' Losses: '+losses+'<br>'+
+'Win Rate: '+(trades.length?Math.round(wins/trades.length*100):0)+'%';
+}catch(e){d.innerText='🤖 PAPER BOT error';}
+}
+botCheck();
+setInterval(botCheck,10000);
+})();
 </script></body>
 </html>
