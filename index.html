@@ -1174,5 +1174,108 @@ line(support,'lime','SUPPORT');
 }catch(e){}
 }
 setInterval(drawGoldSync,4000);setTimeout(drawGoldSync,4500);
+</script><script>
+setTimeout(function(){
+let old=document.getElementById('goldChart');
+if(old)old.style.display='none';
+let c=document.createElement('canvas');
+c.id='goldChartSync';c.width=700;c.height=460;
+c.style.cssText='width:92%;max-width:600px;display:block;margin:10px auto;background:#111;border-radius:12px;border:2px solid gold;';
+let b=document.getElementById('aiBox');
+if(b)b.parentNode.insertBefore(c,b.nextSibling);
+},3500);
+
+async function drawGoldSync2(){
+let c=document.getElementById('goldChartSync');
+if(!c)return;
+let x=c.getContext('2d');
+try{
+let g=await (await fetch('https://api.gold-api.com/price/XAU')).json();
+let realGold=Number(g.price);
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol=PAXGUSDT&interval=15m&limit=50');
+let k=await r.json();
+let offset=realGold-(+k[k.length-1][4]);
+k=k.map(v=>[v[0],+v[1]+offset,+v[2]+offset,+v[3]+offset,+v[4]+offset]);
+let highs=k.map(v=>v[2]),lows=k.map(v=>v[3]);
+let resistance=Math.max(...highs.slice(-20));
+let support=Math.min(...lows.slice(-20));
+let range=resistance-support;
+let sellEntry=resistance-range*0.10;
+let buyEntry=support+range*0.25;
+let max=Math.max(...highs),min=Math.min(...lows);
+let Y=p=>420-((p-min)/(max-min))*380;
+x.fillStyle='#111';x.fillRect(0,0,700,460);
+x.fillStyle='gold';x.font='bold 22px Arial';
+x.fillText('GOLD 15m SYNCED '+realGold.toFixed(2),10,28);
+k.forEach(function(v,i){
+let o=v[1],h=v[2],l=v[3],cl=v[4];
+x.strokeStyle=cl>=o?'#00ff88':'#ff4444';x.fillStyle=x.strokeStyle;
+let px=20+i*13;
+x.beginPath();x.moveTo(px+4,Y(h));x.lineTo(px+4,Y(l));x.stroke();
+x.fillRect(px,Y(Math.max(o,cl)),8,Math.max(2,Math.abs(Y(o)-Y(cl))));
+});
+function line(p,color,label){
+x.strokeStyle=color;x.lineWidth=3;
+x.beginPath();x.moveTo(0,Y(p));x.lineTo(700,Y(p));x.stroke();
+x.fillStyle=color;x.font='bold 19px Arial';
+x.fillText(label+' '+p.toFixed(2),10,Y(p)-7);
+}
+line(resistance,'red','RESISTANCE');
+line(sellEntry,'orange','SELL ENTRY');
+line(buyEntry,'cyan','BUY ENTRY');
+line(support,'lime','SUPPORT');
+}catch(e){}
+}
+setInterval(drawGoldSync2,10000);setTimeout(drawGoldSync2,5000);
+</script><script>
+setTimeout(function(){
+let old=document.getElementById('btcChart');
+if(old)old.style.display='none';
+let c=document.createElement('canvas');
+c.id='btcChartSync';c.width=700;c.height=460;
+c.style.cssText='width:92%;max-width:600px;display:block;margin:10px auto;background:#111;border-radius:12px;border:2px solid orange;';
+let b=document.getElementById('btcBox');
+if(b)b.parentNode.insertBefore(c,b.nextSibling);
+},3500);
+
+async function drawBtcSync(){
+let c=document.getElementById('btcChartSync');
+if(!c)return;
+let x=c.getContext('2d');
+try{
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=15m&limit=50');
+let k=await r.json();
+let highs=k.map(v=>+v[2]),lows=k.map(v=>+v[3]),closes=k.map(v=>+v[4]);
+let price=closes[closes.length-1];
+let resistance=Math.max(...highs.slice(-20));
+let support=Math.min(...lows.slice(-20));
+let range=resistance-support;
+let sellEntry=resistance-range*0.10;
+let buyEntry=support+range*0.25;
+let max=Math.max(...highs),min=Math.min(...lows);
+let Y=p=>420-((p-min)/(max-min))*380;
+x.fillStyle='#111';x.fillRect(0,0,700,460);
+x.fillStyle='orange';x.font='bold 22px Arial';
+x.fillText('BTC 15m '+price.toFixed(2),10,28);
+k.forEach(function(v,i){
+let o=+v[1],h=+v[2],l=+v[3],cl=+v[4];
+x.strokeStyle=cl>=o?'#00ff88':'#ff4444';x.fillStyle=x.strokeStyle;
+let px=20+i*13;
+x.beginPath();x.moveTo(px+4,Y(h));x.lineTo(px+4,Y(l));x.stroke();
+x.fillRect(px,Y(Math.max(o,cl)),8,Math.max(2,Math.abs(Y(o)-Y(cl))));
+});
+function line(p,color,label){
+x.strokeStyle=color;x.lineWidth=3;
+x.beginPath();x.moveTo(0,Y(p));x.lineTo(700,Y(p));x.stroke();
+x.fillStyle=color;x.font='bold 19px Arial';
+x.fillText(label+' '+p.toFixed(2),10,Y(p)-7);
+}
+line(resistance,'red','RESISTANCE');
+line(sellEntry,'orange','SELL ENTRY');
+line(buyEntry,'cyan','BUY ENTRY');
+line(support,'lime','SUPPORT');
+}catch(e){}
+}
+setInterval(drawBtcSync,10000);setTimeout(drawBtcSync,5000);
 </script></body>
 </html>
