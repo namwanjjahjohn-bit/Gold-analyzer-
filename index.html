@@ -2247,5 +2247,33 @@ d.style.background=(btcLine.includes('NOW')||goldLine.includes('NOW'))?'green':'
 check4();
 setInterval(check4,5000);
 })();
-</script></body>
+</script><style>#signalNow4{display:none!important;}</style>
+<script>
+(function(){
+navigator.vibrate=function(){return false;};
+let old=document.getElementById('signalNow4');if(old)old.remove();
+let d=document.createElement('div');d.id='signalNow5';
+d.style.cssText='position:fixed;top:65px;left:50%;transform:translateX(-50%);z-index:99999;background:black;color:white;font-weight:bold;padding:12px 18px;border-radius:12px;border:3px solid orange;font-size:16px;text-align:center;width:88%;max-width:520px;line-height:1.4;';
+d.innerText='⏳ LOADING...';document.body.appendChild(d);
+let lastB=null,lastG=null,timeB=Date.now(),timeG=Date.now();
+
+async function trend5(s){
+let k=await (await fetch('https://api.binance.com/api/v3/klines?symbol='+s+'&interval=1h&limit=50')).json();
+let c=k.map(v=>+v[4]);let a=c.slice(-20).reduce((x,y)=>x+y,0)/20;let b=c.reduce((x,y)=>x+y,0)/50;
+return c[c.length-1]>a&&a>b;
+}
+async function conf5(s){
+let k=await (await fetch('https://api.binance.com/api/v3/klines?symbol='+s+'&interval=1m&limit=10')).json();
+let c=k.map(v=>+v[4]);let last=c[c.length-1],prev=c[c.length-2];
+let sma=c.slice(-5).reduce((x,y)=>x+y,0)/5;
+return {up:last>prev&&last>sma,down:last<prev&&last<sma};
+}
+async function check5(){
+try{
+let tb=await (await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT')).json();
+let bp=Number(tb.price);
+let g=await (await fetch('https://api.gold-api.com/price/XAU')).json();
+let gp=Number(g.price);
+if(bp!==lastB){lastB=bp;timeB=Date.now();}
+if(gp!==lastG){lastG=gp;timeG</body>
 </html>
