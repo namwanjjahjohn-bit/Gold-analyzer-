@@ -1376,5 +1376,58 @@ drawV2('goldChartV2','PAXGUSDT','GOLD','gold',true);
 drawV2('btcChartV2','BTCUSDT','BTC','orange',false);
 }
 setInterval(drawAllV2,10000);setTimeout(drawAllV2,5000);
+</script><script>
+async function drawV2(id,symbol,title,color,isGold){
+let c=document.getElementById(id);if(!c)return;
+let x=c.getContext('2d');
+try{
+let r=await fetch('https://api.binance.com/api/v3/klines?symbol='+symbol+'&interval=15m&limit=50');
+let k=await r.json();
+let offset=0;
+if(isGold){
+let g=await (await fetch('https://api.gold-api.com/price/XAU')).json();
+offset=Number(g.price)-(+k[k.length-1][4]);
+}
+k=k.map(v=>[v[0],+v[1]+offset,+v[2]+offset,+v[3]+offset,+v[4]+offset]);
+let highs=k.map(v=>v[2]),lows=k.map(v=>v[3]),closes=k.map(v=>v[4]);
+let price=closes[closes.length-1];
+let sma=closes.slice(-20).reduce((a,b)=>a+b,0)/20;
+let bullish=price>sma;
+let resistance=Math.max(...highs.slice(-20));
+let support=Math.min(...lows.slice(-20));
+let range=resistance-support;
+let sellEntry=resistance-range*0.10;
+let buyEntry=support+range*0.25;
+let tp=bullish?resistance:support;
+let sl=bullish?support-range*0.08:resistance+range*0.08;
+let max=Math.max(...highs,sl,tp),min=Math.min(...lows,sl,tp);
+let Y=p=>460-((p-min)/(max-min))*400;
+x.fillStyle='#111';x.fillRect(0,0,700,500);
+x.fillStyle=color;x.font='bold 22px Arial';
+x.fillText(title+' 15m '+price.toFixed(2)+' '+(bullish?'BULLISH BUY SETUP':'BEARISH SELL SETUP'),10,28);
+k.forEach(function(v,i){
+let o=v[1],h=v[2],l=v[3],cl=v[4];
+x.strokeStyle=cl>=o?'#00ff88':'#ff4444';x.fillStyle=x.strokeStyle;
+let px=20+i*13;
+x.beginPath();x.moveTo(px+4,Y(h));x.lineTo(px+4,Y(l));x.stroke();
+x.fillRect(px,Y(Math.max(o,cl)),8,Math.max(2,Math.abs(Y(o)-Y(cl))));
+});
+function line(p,col,label,dashed,right){
+x.strokeStyle=col;x.lineWidth=3;
+x.setLineDash(dashed?[12,8]:[]);
+x.beginPath();x.moveTo(0,Y(p));x.lineTo(700,Y(p));x.stroke();
+x.setLineDash([]);
+x.fillStyle=col;x.font='bold 19px Arial';
+x.fillText(label+' '+p.toFixed(2),right?400:10,Y(p)+(right?24:-7));
+}
+line(resistance,'red','RESISTANCE',false,true);
+line(sellEntry,'orange','SELL ENTRY',false,false);
+line(buyEntry,'cyan','BUY ENTRY',false,false);
+line(support,'lime','SUPPORT',false,true);
+line(tp,'magenta','TP',true,false);
+line(sl,'pink','SL',true,false);
+checkAlert(price,bullish?buyEntry:999999999,bullish?-1:sellEntry,title);
+}catch(e){}
+}
 </script></body>
 </html>
