@@ -112,7 +112,7 @@ let agree=(bull&&ns>0)||(!bull&&ns<0);
 let conflict=(bull&&ns<0)||(!bull&&ns>0);
 let final=agree?(bull?'✅ STRONG BUY BIAS':'✅ STRONG SELL BIAS'):conflict?'⛔ CONFLICT CHART vs NEWS - WAIT':'⚪ WEAK BIAS - WAIT';
 let inSell=price>=r-range*0.20,inBuy=price<=s+range*0.20;
-let zoneText=Math.abs(price-sell)/price<0.003?'🔴 PRICE AT SELL ENTRY':Math.abs(price-buy)/price<0.003?'🟢 PRICE AT BUY ENTRY':price>sell?'🔴 PRICE ABOVE SELL ENTRY':price<buy?'🟢 PRICE BELOW BUY ENTRY':'⚪ PRICE IN MIDDLE - WAIT';
+let zoneText=Math.abs(price-sell)<range*0.15?'PRICE AT SELL ENTRY':Math.abs(price-buy)<range*0.15?'PRICE AT BUY ENTRY':'PRICE IN MIDDLE - WAIT';
 let dstatus;
 if(frozen)dstatus='⛔ MARKET CLOSED';
 else if(dbull!==bull)dstatus='⛔ NO DAILY TRADE - 1H/4H CONFLICT';
