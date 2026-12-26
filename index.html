@@ -77,8 +77,8 @@ x.strokeStyle='white';x.lineWidth=2;
 x.beginPath();x.moveTo(0,Y(d.price));x.lineTo(W,Y(d.price));x.stroke();
 x.font='bold 20px Arial';
 let t='PRICE '+d.price.toFixed(d.dec),w=x.measureText(t).width+10;
-x.fillStyle='black';x.fillRect(W-w-4,Y(d.price)-24,w,26);
-x.fillStyle='white';x.fillText(t,W-w+2,Y(d.price)-6);
+x.fillStyle='black';x.fillRect(8,Y(d.price)-24,w,26);
+x.fillStyle='white';x.fillText(t,13,Y(d.price)-6);
 }
 async function check(){
 if(running)return;running=true;
