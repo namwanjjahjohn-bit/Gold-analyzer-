@@ -8,7 +8,7 @@ body{margin:0;background:#0b0e14;color:white;font-family:Arial;padding:12px}
 #banner{position:sticky;top:0;background:black;border:3px solid orange;border-radius:14px;padding:14px;text-align:center;font-weight:bold;font-size:18px;line-height:1.5;z-index:9}
 .card{background:#151a24;border:1px solid #333;border-radius:14px;padding:14px;margin-top:12px}
 .name{font-size:20px;font-weight:bold}.price{font-size:28px;font-weight:bold;margin:6px 0}
-.small{font-size:15px;line-height:1.7;color:#fff;font-weight:bold}.buy{color:#00e676}.sell{color:#ff5252}.wait{color:#ffca28}
+.small{font-size:15px;line-height:1.7;font-weight:bold}.buy{color:#00e676}.sell{color:#ff5252}.wait{color:#ffca28}
 .daily{background:#000;border:2px solid #ffca28;border-radius:12px;padding:12px;margin-top:12px;font-size:16px;line-height:1.7;font-weight:bold}
 .news{background:#101826;border:2px solid #40c4ff;border-radius:12px;padding:12px;margin-top:12px;font-size:15px;line-height:1.7;font-weight:bold}
 canvas{width:100%;height:240px;background:#0b0e14;border-radius:10px;margin-top:10px}
@@ -39,7 +39,13 @@ document.getElementById('cards').innerHTML=assets.map(a=>
 +'<div class="daily" id="d_'+a.name+'">📅 DAILY PLAN...</div></div>').join('');
 async function j(u){return await (await fetch(u)).json()}
 async function kl(p,i,l){return await j('https://api.binance.com/api/v3/klines?symbol='+p+'&interval='+i+'&limit='+l)}
-function trend(k){let c=k.map(v=>+v[4]);let a=c.slice(-20).reduce((x,y)=>x+y,0)/20;let b=c.reduce((x,y)=>x+y,0)/50;return c[c.length-1]>a&&a>b}
+function ema(k,n){let c=k.map(v=>+v[4]),e=c[0],m=2/(n+1);c.forEach(v=>e=v*m+e*(1-m));return e}
+function trendDir(k,price,ratio){
+  let e=ema(k,20)*ratio,ePrev=ema(k.slice(0,-1),20)*ratio;
+  if(price>e&&e>ePrev)return 1;
+  if(price<e&&e<ePrev)return -1;
+  return 0;
+}
 function conf(k){let c=k.map(v=>+v[4]);let l=c[c.length-1],p=c[c.length-2];let s=c.slice(-5).reduce((x,y)=>x+y,0)/5;return l>p&&l>s?'UP':l<p&&l<s?'DOWN':'FLAT'}
 function draw(id,d){
 let cv=document.getElementById(id);if(!cv||!cv.clientWidth)return;
@@ -48,7 +54,6 @@ let x=cv.getContext('2d'),W=cv.width,H=cv.height;
 let hi=Math.max(d.r,d.price),lo=Math.min(d.s,d.price);
 let pad=(hi-lo)*0.18||1;hi+=pad;lo-=pad;
 let Y=v=>H-(v-lo)/(hi-lo)*H;
-let zone=(d.r-d.s)*0.20;
 x.save();x.beginPath();x.rect(0,0,W,H);x.clip();
 let cw=(W*0.96)/d.k.length;
 d.k.forEach((v,i)=>{let o=+v[1]*d.ratio,h=+v[2]*d.ratio,l=+v[3]*d.ratio,c=+v[4]*d.ratio;
@@ -57,25 +62,21 @@ x.strokeStyle=c>=o?'#00e676':'#ff5252';x.fillStyle=x.strokeStyle;x.lineWidth=3;
 x.beginPath();x.moveTo(i*cw+cw/2,Y(h));x.lineTo(i*cw+cw/2,Y(l));x.stroke();
 x.fillRect(i*cw+2,Math.min(Y(o),Y(c)),cw-4,Math.max(4,Math.abs(Y(c)-Y(o))))});
 x.restore();
-x.strokeStyle='#b388ff';x.lineWidth=2;x.setLineDash([6,6]);
+x.lineWidth=2;x.setLineDash([6,6]);x.strokeStyle='#b388ff';
 x.beginPath();x.moveTo(0,Y(d.r));x.lineTo(W,Y(d.r));x.stroke();
 x.strokeStyle='#40c4ff';
 x.beginPath();x.moveTo(0,Y(d.s));x.lineTo(W,Y(d.s));x.stroke();
-x.strokeStyle='#ff5252';x.lineWidth=3;x.setLineDash([14,8]);
-x.beginPath();x.moveTo(0,Y(d.sell));x.lineTo(W,Y(d.sell));x.stroke();
-x.strokeStyle='#00e676';
-x.beginPath();x.moveTo(0,Y(d.buy));x.lineTo(W,Y(d.buy));x.stroke();
-x.setLineDash([]);x.font='bold 20px Arial';x.fillStyle='#ff5252';
-x.fillText('SELL ENTRY '+d.sell.toFixed(d.dec),12,Y(d.sell)-8);
-x.fillStyle='#00e676';
-x.fillText('BUY ENTRY '+d.buy.toFixed(d.dec),12,Y(d.buy)-8);
-x.fillStyle='#b388ff';
-x.fillText('RESISTANCE '+d.r.toFixed(d.dec),W-220,Y(d.r)-8);
-x.fillStyle='#40c4ff';
-x.fillText('SUPPORT '+d.s.toFixed(d.dec),W-190,Y(d.s)+22);
+x.strokeStyle='#ffca28';
+x.beginPath();x.moveTo(0,Y(d.mid));x.lineTo(W,Y(d.mid));x.stroke();
+x.strokeStyle='#40c4ff';x.lineWidth=3;
+x.beginPath();x.moveTo(0,Y(d.ema));x.lineTo(W,Y(d.ema));x.stroke();
+x.setLineDash([]);x.font='bold 20px Arial';
+x.fillStyle='#b388ff';x.fillText('RESISTANCE '+d.r.toFixed(d.dec),W-240,Y(d.r)-8);
+x.fillStyle='#40c4ff';x.fillText('SUPPORT '+d.s.toFixed(d.dec),W-200,Y(d.s)+22);
+x.fillStyle='#ffca28';x.fillText('MIDDLE '+d.mid.toFixed(d.dec),12,Y(d.mid)-8);
+x.fillStyle='#40c4ff';x.fillText('EMA '+d.ema.toFixed(d.dec),12,Y(d.ema)-8);
 x.strokeStyle='white';x.lineWidth=2;
 x.beginPath();x.moveTo(0,Y(d.price));x.lineTo(W,Y(d.price));x.stroke();
-x.font='bold 20px Arial';
 let t='PRICE '+d.price.toFixed(d.dec),w=x.measureText(t).width+10;
 x.fillStyle='black';x.fillRect(8,Y(d.price)-24,w,26);
 x.fillStyle='white';x.fillText(t,13,Y(d.price)-6);
@@ -91,49 +92,72 @@ else{price=+(await j('https://api.gold-api.com/price/'+(a.type=='gold'?'XAU':'XA
 if(!state[a.name]||state[a.name].price!==price)state[a.name]={price,time:Date.now()};
 let frozen=Date.now()-state[a.name].time>90000;
 let k1h=await kl(a.pair,'1h',50),k15=await kl(a.pair,'15m',50),k1=await kl(a.pair,'1m',10),k4=await kl(a.pair,'4h',50);
-let bull=trend(k1h),c1=conf(k1),ratio=price/(+k15[k15.length-1][4]);
+let ratio=price/(+k15[k15.length-1][4]);
+let dir=trendDir(k1h,price,ratio),dir4=trendDir(k4,price,ratio);
+let ema1h=ema(k1h,20)*ratio,c1=conf(k1);
 let r=Math.max(...k15.slice(-20).map(v=>+v[2]))*ratio;
 let s=Math.min(...k15.slice(-20).map(v=>+v[3]))*ratio;
-let range=r-s;
-let buy=s+range*0.15,sell=r-range*0.15;
-let buySL=s-range*0.05,buyTP=r,sellSL=r+range*0.05,sellTP=s;
-let dbull=trend(k4);
-let dr=Math.max(...k1h.slice(-24).map(v=>+v[2]))*ratio;
-let ds=Math.min(...k1h.slice(-24).map(v=>+v[3]))*ratio;
-let drange=dr-ds;
-let dentry=dbull?ds+drange*0.35:dr-drange*0.35;
-let dsl=dbull?ds-drange*0.12:dr+drange*0.12;
-let dtp=dbull?dr:ds;
-let drr=Math.abs(dtp-dentry)/Math.abs(dentry-dsl);
-let dist=Math.abs(price-dentry)/price*100;
+let range=r-s,mid=(r+s)/2;
+let rPrev=Math.max(...k15.slice(-25,-5).map(v=>+v[2]))*ratio;
+let sPrev=Math.min(...k15.slice(-25,-5).map(v=>+v[3]))*ratio;
+// last CLOSED 15m candle, not current candle
+let v=k15[k15.length-2];
+let o=+v[1]*ratio,h=+v[2]*ratio,l=+v[3]*ratio,c=+v[4]*ratio;
+let body=Math.abs(c-o),upper=h-Math.max(o,c),lower=Math.min(o,c)-l;
+let rejSell=c<o&&upper>body&&h>=r-range*0.05&&c<r-range*0.08;
+let rejBuy=c>o&&lower>body&&l<=s+range*0.05&&c>s+range*0.08;
+let breakout=c>rPrev,retestBuy=breakout&&price>=rPrev&&price<=rPrev+range*0.20;
+let breakdown=c<sPrev,retestSell=breakdown&&price<=sPrev&&price>=sPrev-range*0.20;
+let inSell=price>=r-range*0.20,inBuy=price<=s+range*0.20;
+let inMiddle=!inSell&&!inBuy&&!retestBuy&&!retestSell;
 let ns=NEWS[a.name].score;
 let newsLabel=ns>0?'🟢 BULLISH +'+ns:ns<0?'🔴 BEARISH '+ns:'⚪ NEUTRAL 0';
-let agree=(bull&&ns>0)||(!bull&&ns<0);
-let conflict=(bull&&ns<0)||(!bull&&ns>0);
-let final=agree?(bull?'✅ STRONG BUY BIAS':'✅ STRONG SELL BIAS'):conflict?'⛔ CONFLICT CHART vs NEWS - WAIT':'⚪ WEAK BIAS - WAIT';
-let inSell=price>=r-range*0.20,inBuy=price<=s+range*0.20;
-let zoneText=Math.abs(price-sell)<range*0.15?'PRICE AT SELL ENTRY':Math.abs(price-buy)<range*0.15?'PRICE AT BUY ENTRY':'PRICE IN MIDDLE - WAIT';
-let dstatus;
-if(frozen)dstatus='⛔ MARKET CLOSED';
-else if(dbull!==bull)dstatus='⛔ NO DAILY TRADE - 1H/4H CONFLICT';
-else if(conflict)dstatus='⛔ NO DAILY TRADE - NEWS CONFLICT';
-else if(dist>1.5)dstatus='⛔ TOO FAR - DO NOT PLACE';
-else if(dist<0.15)dstatus='🟢 ACTIVE ZONE - ENTER NOW';
-else dstatus='📌 PLACE LIMIT ORDER, WAIT PRICE';
+let conflict=(dir>0&&ns<0)||(dir<0&&ns>0);
+let agree=(dir>0&&ns>0)||(dir<0&&ns<0);
+let final=conflict?'⛔ CONFLICT CHART vs NEWS - WAIT':agree?'✅ CHART + NEWS AGREE':'⚪ WEAK BIAS - WAIT';
+let buy=s+range*0.15,sell=r-range*0.15;
+let buySL=s-range*0.05,buyTP=r,sellSL=r+range*0.05,sellTP=s;
+let reason=inMiddle?'PRICE IN MIDDLE - WAIT':inSell?'PRICE AT RESISTANCE - WAIT REJECTION CLOSE':inBuy?'PRICE AT SUPPORT - WAIT REJECTION CLOSE':'WAIT CONFIRMATION';
+if(breakout&&price>rPrev+range*0.20)reason='BREAKOUT - TOO FAR, WAIT RETEST '+rPrev.toFixed(a.dec);
+if(breakdown&&price<sPrev-range*0.20)reason='BREAKDOWN - TOO FAR, WAIT RETEST '+sPrev.toFixed(a.dec);
 let signal='⏳ WAIT',cls='wait';
-if(frozen){signal='⛔ MARKET CLOSED / FROZEN';cls='sell'}
-else if(agree&&bull&&inBuy&&c1=='UP'){signal='🟢 BUY NOW';cls='buy';best='🟢 '+a.name+' BUY NOW '+price.toFixed(a.dec);bg='green'}
-else if(agree&&!bull&&inSell&&c1=='DOWN'){signal='🔴 SELL NOW';cls='sell';best='🔴 '+a.name+' SELL NOW '+price.toFixed(a.dec);bg='#7a0000'}
-document.getElementById('n_'+a.name).innerHTML=a.name+' 1H '+(bull?'🟢 BULLISH':'🔴 BEARISH');
+if(frozen){signal='⛔ MARKET CLOSED / FROZEN';cls='sell';reason='PRICE FROZEN'}
+else if(!conflict&&dir>0&&((inBuy&&rejBuy)||retestBuy)&&c1=='UP'){
+  signal='🟢 BUY NOW';cls='buy';reason=retestBuy?'RETEST AFTER BREAKOUT':'REJECTION AT SUPPORT';
+  buy=price;buySL=(retestBuy?rPrev:s)-range*0.05;buyTP=rPrev+range;
+  best='🟢 '+a.name+' BUY NOW '+price.toFixed(a.dec);bg='green';
+}
+else if(!conflict&&dir<0&&((inSell&&rejSell)||retestSell)&&c1=='DOWN'){
+  signal='🔴 SELL NOW';cls='sell';reason=retestSell?'RETEST AFTER BREAKDOWN':'REJECTION AT RESISTANCE';
+  sell=price;sellSL=(retestSell?sPrev:r)+range*0.05;sellTP=sPrev-range;
+  best='🔴 '+a.name+' SELL NOW '+price.toFixed(a.dec);bg='#7a0000';
+}
+let plan='';
+if(dir>0)plan='<span class="buy">🟢 BUY PLAN ONLY: Entry near '+buy.toFixed(a.dec)+' | SL '+buySL.toFixed(a.dec)+' | TP '+buyTP.toFixed(a.dec)+'</span>';
+else if(dir<0)plan='<span class="sell">🔴 SELL PLAN ONLY: Entry near '+sell.toFixed(a.dec)+' | SL '+sellSL.toFixed(a.dec)+' | TP '+sellTP.toFixed(a.dec)+'</span>';
+else plan='<span class="wait">⚪ NO PLAN - TREND FLAT AT EMA</span>';
+document.getElementById('n_'+a.name).innerHTML=a.name+' 1H '+(dir>0?'🟢 BULLISH':dir<0?'🔴 BEARISH':'⚪ FLAT')+' | EMA '+ema1h.toFixed(a.dec);
 document.getElementById('p_'+a.name).innerHTML=price.toFixed(a.dec);
 let sg=document.getElementById('sig_'+a.name);sg.innerHTML=signal;sg.className=cls;
-document.getElementById('s_'+a.name).innerHTML=zoneText+'<br>'
-+'<span class="buy">🟢 BUY ENTRY '+buy.toFixed(a.dec)+' | SL '+buySL.toFixed(a.dec)+' | TP '+buyTP.toFixed(a.dec)+'</span><br>'
-+'<span class="sell">🔴 SELL ENTRY '+sell.toFixed(a.dec)+' | SL '+sellSL.toFixed(a.dec)+' | TP '+sellTP.toFixed(a.dec)+'</span><br>'
-+'1m: '+(c1=='UP'?'🟢 UP':c1=='DOWN'?'🔴 DOWN':'⚪ FLAT');
+document.getElementById('s_'+a.name).innerHTML=reason+'<br>Support '+s.toFixed(a.dec)+' | Middle '+mid.toFixed(a.dec)+' | Resistance '+r.toFixed(a.dec)+'<br>'+plan+'<br>1m: '+(c1=='UP'?'🟢 UP':c1=='DOWN'?'🔴 DOWN':'⚪ FLAT');
 document.getElementById('news_'+a.name).innerHTML='📰 NEWS ANALYSIS: '+newsLabel+'<br>'+NEWS[a.name].text+'<br>'+final;
-document.getElementById('d_'+a.name).innerHTML='📅 DAILY PLAN - FULL DAY<br>4H '+(dbull?'🟢 BULLISH':'🔴 BEARISH')+'<br>'+(dbull?'🟢 BUY LIMIT':'🔴 SELL LIMIT')+'<br>Entry: '+dentry.toFixed(a.dec)+'<br>SL: '+dsl.toFixed(a.dec)+'<br>TP: '+dtp.toFixed(a.dec)+'<br>RR 1:'+drr.toFixed(2)+' | Distance: '+dist.toFixed(2)+'%<br>'+dstatus;
-draw('ch_'+a.name,{k:k15.slice(-35),ratio,price,s,r,buy,sell,dec:a.dec});
+// Daily plan: only if 1H and 4H agree
+let dr=Math.max(...k1h.slice(-24).map(v=>+v[2]))*ratio;
+let ds=Math.min(...k1h.slice(-24).map(v=>+v[3]))*ratio;
+let drange=dr-ds,dhtml;
+if(dir===0||dir4===0||dir!==dir4||conflict){
+  dhtml='📅 DAILY PLAN<br>⛔ NO DAILY TRADE - WAIT 1H + 4H + NEWS AGREE';
+}else{
+  let dentry=dir>0?ds+drange*0.20:dr-drange*0.20;
+  let dsl=dir>0?ds-drange*0.08:dr+drange*0.08;
+  let dtp=dir>0?dr:ds;
+  let drr=Math.abs(dtp-dentry)/Math.abs(dentry-dsl);
+  let dist=Math.abs(price-dentry)/price*100;
+  let dstatus=drr<2?'⛔ RR TOO SMALL':dist>1.5?'⛔ TOO FAR - DO NOT PLACE':dist<0.15?'🟢 ACTIVE ZONE - WAIT REJECTION CLOSE':'📌 PLACE LIMIT ORDER, WAIT PRICE';
+  dhtml='📅 DAILY PLAN - FULL DAY<br>4H '+(dir4>0?'🟢 BULLISH':'🔴 BEARISH')+'<br>'+(dir>0?'🟢 BUY LIMIT':'🔴 SELL LIMIT')+'<br>Entry: '+dentry.toFixed(a.dec)+'<br>SL: '+dsl.toFixed(a.dec)+'<br>TP: '+dtp.toFixed(a.dec)+'<br>RR 1:'+drr.toFixed(2)+' | Distance: '+dist.toFixed(2)+'%<br>'+dstatus;
+}
+document.getElementById('d_'+a.name).innerHTML=dhtml;
+draw('ch_'+a.name,{k:k15.slice(-35),ratio,price,s,r,mid,ema:ema1h,dec:a.dec});
 }catch(e){document.getElementById('sig_'+a.name).innerHTML=a.name+' ERROR'}}
 let b=document.getElementById('banner');b.innerHTML=best+'<br><span style="font-size:13px">LIVE '+new Date().toLocaleTimeString()+'</span>';b.style.background=bg;
 }finally{running=false}
